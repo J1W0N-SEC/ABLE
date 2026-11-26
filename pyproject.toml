@@ -1,0 +1,86 @@
+[build-system]
+requires = ["setuptools>=65.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "able"
+version = "1.0.0"
+description = "Automated Build Learning Environment - LLM-Driven Build Automation for C/C++ Projects"
+readme = "README.md"
+requires-python = ">=3.8"
+license = {text = "Apache-2.0"}
+authors = [
+    {name = "Bytedance Ltd. (Repo2Run, original work)"},
+    {name = "Jiwon Hwang (C/C++ adaptation)"},
+]
+keywords = ["build-automation", "llm", "c-cpp", "docker", "oss-fuzz"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Software Development :: Build Tools",
+    "Topic :: Software Development :: Testing",
+]
+
+dependencies = [
+    "docker>=7.0.0,<8.0.0",
+    "pexpect>=4.9.0,<5.0.0",
+    "openai>=1.0.0,<2.0.0",
+    "python-dotenv>=1.0.0,<2.0.0",
+    "click>=8.0.0,<9.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-cov>=4.0.0",
+    "black>=23.0.0",
+    "flake8>=6.0.0",
+    "mypy>=1.0.0",
+]
+
+[project.scripts]
+able = "build_agent.cli:main_cli"
+able-legacy = "build_agent.main:main"
+
+[project.urls]
+Repository = "https://github.com/J1W0N-SEC/ABLE"
+"Upstream (Repo2Run)" = "https://github.com/bytedance/Repo2Run"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["build_agent*"]
+exclude = ["build_agent.utils.repo*", "build_agent.output*", "build_agent.log*"]
+
+[tool.black]
+line-length = 120
+target-version = ['py38', 'py39', 'py310', 'py311']
+exclude = '''
+/(
+    \.git
+  | \.venv
+  | build
+  | dist
+  | utils/repo
+)/
+'''
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = "test_*.py"
+python_classes = "Test*"
+python_functions = "test_*"
+addopts = "-v"
+
+[tool.mypy]
+python_version = "3.8"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+exclude = ["utils/repo", "output", "log"]
+
