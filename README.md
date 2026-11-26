@@ -52,6 +52,25 @@ Per-run logs are not included in the repository, so treat the table as a record 
 that run, not a benchmark. Eight projects are too few to estimate a general success
 rate, and the sample is not stratified by build system.
 
+### Earlier development runs (not comparable)
+
+Notes in the old development history (kept only in a private backup) record earlier
+batches while the agent was still called "ARVO 2.0":
+
+| Date (2025) | Code version | Projects | Commit | Turn / time limit | Recorded result |
+| --- | --- | --- | --- | --- | --- |
+| Oct 24-25 | v2.3 | 9 hand-picked (ImageMagick, harfbuzz, binutils-gdb, nDPI, skia, Ghostscript.NET, FFmpeg, OpenSC, gdal) | `HEAD` | 100 turns, no time limit | 6/9 |
+| Oct 25 | v2.4 | 4 of the same projects | `HEAD` | 100 turns | 3/4 |
+| Oct 25 | v2.5 | 8 of the same projects | `HEAD` | 100 turns | 5/8 |
+| Oct 26 | v2.6 | binutils-gdb only | `HEAD` | 100 turns | pass in 23 turns |
+| Nov 15 | 1.0 (this repo) | 10 random ARVO-Meta pairs, 8 attempted | historical vulnerable commits | 50 turns, 1 hour | 6/8 |
+
+The "9/10" that appears in the v2.6 notes is a self-assessed rating of the agent's
+reasoning in that single binutils-gdb run, not a success rate over ten projects. The
+batches differ in project selection (hand-picked vs. random), target commit (current
+`HEAD` vs. old vulnerable commits), turn and time limits and agent version, and the
+model used is not recorded for the October runs, so they cannot be read as a trend.
+
 ## Setup
 
 Requirements: Python 3.8+, Docker, Git, and an OpenAI API key.
