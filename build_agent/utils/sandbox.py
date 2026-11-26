@@ -121,7 +121,6 @@ RUN mkdir -p /repo && git config --global --add safe.directory /repo
 
     def commit_container(self):
         try:
-            delete_dangling_image()
             image = self.container.commit(repository=f"{self.full_name.lower().replace('/', '_').replace('-', '_')}", tag='tmp')
             return True
         except docker.errors.ContainerError:
@@ -135,7 +134,6 @@ RUN mkdir -p /repo && git config --global --add safe.directory /repo
             if self.container:
                 self.container.stop()
                 self.container.remove()
-                delete_dangling_image()
             
             host_path = '/tmp/patch'
             container_path = '/tmp/patch'
@@ -145,7 +143,10 @@ RUN mkdir -p /repo && git config --global --add safe.directory /repo
                 tty=True,
                 stdin_open=True,
                 volumes={host_path: {'bind': container_path, 'mode': 'rw'}},
-                privileged=True,
+                privileged=False,
+                security_opt=["no-new-privileges:true"],
+                cap_drop=["NET_RAW"],
+                pids_limit=512,
                 mem_limit='30g',
                 network_mode='bridge',
                 cpuset_cpus='0-15',
@@ -181,7 +182,10 @@ RUN mkdir -p /repo && git config --global --add safe.directory /repo
                     detach=True, 
                     tty=True, 
                     stdin_open=True, 
-                    privileged=True,
+                    privileged=False,
+                    security_opt=["no-new-privileges:true"],
+                    cap_drop=["NET_RAW"],
+                    pids_limit=512,
                     volumes={host_path: {'bind': container_path, 'mode': 'rw'}}
                     )
             else:
@@ -190,17 +194,19 @@ RUN mkdir -p /repo && git config --global --add safe.directory /repo
                     detach=True, 
                     tty=True, 
                     stdin_open=True, 
-                    privileged=True,
+                    privileged=False,
+                    security_opt=["no-new-privileges:true"],
+                    cap_drop=["NET_RAW"],
+                    pids_limit=512,
                     volumes={host_path: {'bind': container_path, 'mode': 'rw'}}
                     )
 
             source_directory = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
             
-            cmd = f"chmod -R 777 {source_directory}/tools && docker cp {source_directory}/tools {self.container.name}:/home"
-            subprocess.run(cmd, check=True, shell=True)
-
-            cmd = f"docker cp {self.root_path}/utils/repo/{self.full_name}/repo {self.container.name}:/"
-            subprocess.run(cmd, check=True, shell=True)
+            subprocess.run(["docker", "cp", os.path.join(source_directory, "tools"),
+                            f"{self.container.name}:/home"], check=True)
+            subprocess.run(["docker", "cp", os.path.join(self.root_path, "utils", "repo", self.full_name, "repo"),
+                            f"{self.container.name}:/"], check=True)
             return 1
         except subprocess.CalledProcessError as e:
             error_msg = e.stderr.decode('utf-8', errors='ignore') if e.stderr else str(e)
@@ -384,12 +390,12 @@ RUN mkdir -p /repo && git config --global --add safe.directory /repo
                         file_path = match_waitinglist_addfile(command)['file_path']
                         # Use self.sandbox.root_path instead of calculating from __file__
                         project_directory = self.sandbox.root_path
-                        result = subprocess.run(f'docker cp {self.sandbox.container.name}:{file_path} {project_directory}/utils/repo/{self.sandbox.full_name}/repo', shell=True, capture_output=True)
+                        result = subprocess.run(["docker", "cp", f"{self.sandbox.container.name}:{file_path}",
+                                                 os.path.join(project_directory, "utils", "repo", self.sandbox.full_name, "repo")], capture_output=True)
                         if result.returncode != 0:
                             msg = f'\nRunning `{command}`...\n'
                             msg += f'The file {file_path} does not exist. Please ensure you have entered the correct absolute path, not a relative path! If you are unsure, you can use commands like `ls` to verify.'
                             return msg, 1
-                        subprocess.run(f'sudo chown huruida:huruida {project_directory}/repo/{self.sandbox.full_name}/repo/{file_path.split("/")[-1]}', shell=True, capture_output=True)
                         with OutputCollector() as collector:
                             waiting_list.addfile(f'{project_directory}/utils/repo/{self.sandbox.full_name}/repo/{file_path.split("/")[-1]}', conflict_list)
                         result_message = f'Running `{command}`...\n' + collector.get_output() + '\n'
@@ -561,7 +567,7 @@ Explanation: Clear all the items in the waiting list.'''
                 
                 except pexpect.TIMEOUT:
                     if match_runtest(command):
-                        os.sytem(f'touch {self.sandbox.root_path}/output/{self.sandbox.full_name}/TIMEOUT')
+                        open(os.path.join(self.sandbox.root_path, "output", self.sandbox.full_name, "TIMEOUT"), "a").close()
                         sys.exit(123)
                     partial_output = self.sandbox.shell.before.decode('utf-8').strip()
                     partial_output_lines = partial_output.split('\n')
@@ -572,7 +578,7 @@ Explanation: Clear all the items in the waiting list.'''
 
             def edit(self, edit_tmp_file:str, project_path:str, file_path = None, start_line = 0, end_line = 0, timeout=600):
                 if file_path:
-                    if file_path.split('/')[-1].startswith('test_') or file_path('/')[-1].endswith('_test.py'):
+                    if file_path.split('/')[-1].startswith('test_') or file_path.split('/')[-1].endswith('_test.py'):
                         msg = f'Running Edit...\n' + f'You are trying to modify file {file_path}, but we require that you should not modify the testing files. Please consider alternative solutions.' + '\n'
                         return msg, 1
                 if not file_path:
@@ -630,7 +636,8 @@ Explanation: Clear all the items in the waiting list.'''
             self.container.stop()
             self.container.remove()
             self.container = None
-            subprocess.run(f"docker rmi {self.full_name.lower().replace('/', '_').replace('-', '_')}:tmp > /dev/null 2>&1", shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            tmp_image = f"{self.full_name.lower().replace('/', '_').replace('-', '_')}:tmp"
+            subprocess.run(["docker", "rmi", tmp_image], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         return self.commands
 
 

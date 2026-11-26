@@ -104,6 +104,25 @@ The unit tests cover the command splitter, command extraction, tool-command matc
 and the error parser. They need no Docker or API key. The agent loop and container
 integration are only exercised by real builds.
 
+## Execution safety (hardening follow-up)
+
+The agent executes model-generated commands and third-party build scripts. Treat it
+as an experimental runner, not a secure isolation boundary. The three container
+launches no longer request privileged mode; they set no-new-privileges, drop
+NET_RAW and limit processes. Host-side Docker copy commands use argument lists,
+and build runs no longer change source directory permissions or remove unrelated
+dangling Docker images.
+
+Residual risks include the shared writable patch mount, root processes, network
+access, mutable base images and untrusted builds. Use only a disposable, isolated
+VM with no production credentials. Do not expose a Docker socket or sensitive
+host data to the build. Integration testing is required to establish which build
+tools work with the reduced privileges. Historical build results do not validate
+this change.
+
+`pytest tests/test_sandbox_security.py` checks the intended source-level invariants;
+it does not exercise real containers.
+
 ## Known gaps
 
 - Dockerfile generation (`utils/integrate_dockerfile.py`) is experimental.
