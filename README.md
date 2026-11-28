@@ -157,6 +157,56 @@ The recorded run above is dated 2025-11-15, after that change. Its logs are not
 in the repository, so it cannot be checked whether that run used the committed
 `code_edit.py` or whether any of its builds attempted a diff-block edit.
 
+## Trust boundaries
+
+| Component | Runs as | Trusts | Notes |
+| --- | --- | --- | --- |
+| Agent (`build_agent/`, host Python) | the invoking user | the LLM API, Docker | Holds the API key. Talking to the Docker daemon is equivalent to root on the host, so the host itself must be disposable. |
+| Docker daemon | root on the host | | Starts containers with the options in `host_safety.container_security_options()`. |
+| Build container | root inside the container, unprivileged on the host | nothing | Runs model-generated commands and third-party build scripts. Has network access for `apt` / `pip`. Sees the repo copy, `/home/tools`, and the patch directory read-only. |
+| LLM API | external | | Receives prompts with repository files, build output and error logs. Do not point the agent at private code you would not send to that provider. |
+
+Untrusted input: the target repository, its build scripts, and every command the model
+proposes. Trusted input: the repository name and commit given on the command line
+(validated), and the configuration in `.env`.
+
+## Verification status (2026-11-28)
+
+| Check | Status |
+| --- | --- |
+| Unit and host-safety tests (`pytest`, Docker and `subprocess` mocked) | 47 pass, 1 skipped on Windows (symlink / mode-bit check) |
+| `code_edit.py` applies a SEARCH/REPLACE block (run directly, no container) | pass |
+| Containers start and build without privileged mode | **not verified**: no isolated Docker host was available |
+| Diff-block edits inside a container | **not verified** for the same reason |
+| Any end-to-end result with the current code | **none**; the 2025-11-15 table above was produced with the old privileged configuration, at a time when the committed `code_edit.py` did not parse |
+
+Representative repositories, chosen before any run: all three passed in the
+2025-11-15 run, so a failure would point at the privilege change. They cover CMake +
+ctest and Autotools.
+
+| Repository | Commit | 2025-11-15 result |
+| --- | --- | --- |
+| Blosc/c-blosc2 | `73c1a4c6a052f467dc1ad877fbc5b4788495f730` | pass (CMake, ctest) |
+| curl/curl | `c2d973627bab12abc5486a3f37ce40ed16da0641` | pass (CMake) |
+| imagemagick/imagemagick | `6ef54db88d0ae476df54eda7e843371bf2aedbfc` | pass (Autotools) |
+
+Plan, on a disposable Linux host with Docker:
+
+1. Without an LLM: start each container through `Sandbox` with the default options,
+   run the project's usual configure / build / test commands and
+   `python /home/tools/runtest.py`, and apply one diff block with `code_edit.py`. Record
+   any permission errors.
+2. With an LLM: `run_build` on the same three, 50 turns and a one-hour limit as in 2025.
+   Report these as current-version results, separately from the 2025 table.
+3. If a build needs more than the defaults, record which capability and why, and grant
+   only that one via `ABLE_CONTAINER_CAP_ADD` instead of privileged mode.
+
+Options for that host: a GitHub Actions job in this private repository
+(`ubuntu-latest` has Docker; free-plan minutes, a several-GB OSS-Fuzz base image pull,
+and an `OPENAI_API_KEY` repository secret for step 2); a throwaway cloud VM (hourly
+cost); or Docker inside WSL2 on a workstation (changes that machine, so not
+recommended). Step 2 also costs LLM API usage for up to 3 × 50 turns.
+
 ## Known gaps
 
 - Dockerfile generation (`utils/integrate_dockerfile.py`) is experimental.
