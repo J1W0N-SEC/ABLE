@@ -125,7 +125,7 @@ The REPLACE lines are already in {filePath}!
             temp_name = temp.name
             command_options = f"pylint {temp_name} --disable=all --enable=E0001"
             result = subprocess.run(command_options, shell=True, capture_output=True, text=True)
-                        if ('E0001' in result.stdout) or ('E0001' in result.stderr):
+            if ('E0001' in result.stdout) or ('E0001' in result.stderr):
                 if len(diff) != 0:
                     diff = diff.replace(MASK, '')
                     write_text(filePath, new_content)
@@ -509,15 +509,15 @@ def parse_diffs_block(content, fence=DIFF_FENCE):
     return results
 
 def insert_char_outside_range(text, edit_range, mask = MASK):
-        lines = text.splitlines(True)
+    lines = text.splitlines(True)
     extend = 3
-        for i in range(len(lines)):
+    for i in range(len(lines)):
         if i < (edit_range["start_line"] - extend - 1):
             lines[i] = mask + lines[i]
         if i > (edit_range["end_line"] + extend - 1):
             lines[i] = mask + lines[i]
 
-        return ''.join(lines)
+    return ''.join(lines)
 
 
 def process_diff(text:str, project_path: str, edit_range = None):
@@ -638,23 +638,23 @@ if __name__ == "__main__":
     with open(args.patch_tmp_file, 'r') as file:
         content = file.read()
     edit_range = {}
-        if args.file_path:
+    if args.file_path:
         edit_range["file_path"] = args.file_path
         edit_range["start_line"] = args.start_line
         edit_range["end_line"] = args.end_line
         
-                with open(edit_range["file_path"], 'r', encoding='utf-8') as file:
+        with open(edit_range["file_path"], 'r', encoding='utf-8') as file:
             target_original_content = file.read()
-                target_masked_content = insert_char_outside_range(target_original_content, edit_range)
-                with open(edit_range["file_path"], 'w', encoding='utf-8') as file:
+        target_masked_content = insert_char_outside_range(target_original_content, edit_range)
+        with open(edit_range["file_path"], 'w', encoding='utf-8') as file:
             file.write(target_masked_content)
             
     print(process_diff(content, args.project_path, edit_range))
 
-        if args.file_path:
-                target_masked_content = ''
+    if args.file_path:
+        target_masked_content = ''
         with open(edit_range["file_path"], 'r', encoding='utf-8') as file:
             target_masked_content = file.read()
-                target_unmasked_content = target_masked_content.replace(MASK, '')
-                with open(edit_range["file_path"], 'w', encoding='utf-8') as file:
+        target_unmasked_content = target_masked_content.replace(MASK, '')
+        with open(edit_range["file_path"], 'w', encoding='utf-8') as file:
             file.write(target_unmasked_content)
