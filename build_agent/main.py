@@ -31,6 +31,7 @@ try:
     from .utils.waiting_list import WaitingList
     from .utils.conflict_list import ConflictList
     from .utils.integrate_dockerfile import integrate_dockerfile
+    from .utils.host_safety import validate_full_name, validate_sha
 except ImportError:
     from utils.sandbox import Sandbox
     from agents.configuration import Configuration
@@ -38,6 +39,7 @@ except ImportError:
     from utils.waiting_list import WaitingList
     from utils.conflict_list import ConflictList
     from utils.integrate_dockerfile import integrate_dockerfile
+    from utils.host_safety import validate_full_name, validate_sha
 
 import subprocess
 import ast
@@ -81,17 +83,19 @@ def move_files_to_repo(source_folder):
 
     os.rename(target_folder, os.path.join(source_folder, 'repo'))
 
+# Network settings for large repos, applied per command instead of rewriting
+# the user's global git config.
+GIT_NET_OPTS = ['-c', 'http.postBuffer=524288000', '-c', 'http.lowSpeedLimit=0', '-c', 'http.lowSpeedTime=999999']
+
 # Download repo to utils/repo folder, remove the outermost folder, and remove any existing Dockerfile
 def download_repo(root_path, full_name, sha, output_root=None):
     if len(full_name.split('/')) != 2:
         raise Exception("full_name Wrong!!!")
+    validate_full_name(full_name)
+    validate_sha(sha)
     author_name = full_name.split('/')[0]
     repo_name = full_name.split('/')[1]
     repo_path = f'{root_path}/utils/repo/{author_name}/{repo_name}/repo'
-    
-    # Increase git buffer for large repos (500MB buffer, no speed limits)
-    git_config_cmd = "git config --global http.postBuffer 524288000 && git config --global http.lowSpeedLimit 0 && git config --global http.lowSpeedTime 999999"
-    subprocess.run(git_config_cmd, shell=True)
     
     # ═══════════════════════════════════════════════════════════════
     # Repository Reuse Logic (v2.3)
@@ -104,11 +108,10 @@ def download_repo(root_path, full_name, sha, output_root=None):
         try:
             # Get current commit
             current_commit_result = subprocess.run(
-                'git rev-parse HEAD',
+                ['git', 'rev-parse', 'HEAD'],
                 cwd=repo_path,
                 capture_output=True,
                 text=True,
-                shell=True
             )
             current_commit = current_commit_result.stdout.strip()
             
@@ -122,15 +125,14 @@ def download_repo(root_path, full_name, sha, output_root=None):
             print(f"🧹 Cleaning local changes...")
             
             # Clean any local modifications
-            subprocess.run('git reset --hard HEAD', cwd=repo_path, shell=True, capture_output=True)
-            subprocess.run('git clean -fdx', cwd=repo_path, shell=True, capture_output=True)
+            subprocess.run(['git', 'reset', '--hard', 'HEAD'], cwd=repo_path, capture_output=True)
+            subprocess.run(['git', 'clean', '-fdx'], cwd=repo_path, capture_output=True)
             
             # Try to checkout target commit (might already be fetched)
             checkout_result = subprocess.run(
-                f'git checkout {sha}',
+                ['git', 'checkout', sha],
                 cwd=repo_path,
                 capture_output=True,
-                shell=True
             )
             
             if checkout_result.returncode == 0:
@@ -140,19 +142,18 @@ def download_repo(root_path, full_name, sha, output_root=None):
             # Commit not found locally, need to fetch
             print(f"📥 Fetching latest changes...")
             fetch_result = subprocess.run(
-                'git fetch origin',
+                ['git', *GIT_NET_OPTS, 'fetch', 'origin'],
                 cwd=repo_path,
                 capture_output=True,
-                shell=True,
                 timeout=300
             )
             
             if fetch_result.returncode != 0:
                 print(f"⚠️  Fetch failed, trying specific commit...")
-                subprocess.run(f'git fetch origin {sha}', cwd=repo_path, shell=True, timeout=300)
+                subprocess.run(['git', *GIT_NET_OPTS, 'fetch', 'origin', sha], cwd=repo_path, timeout=300)
             
             # Now checkout
-            subprocess.run(f'git checkout {sha}', cwd=repo_path, shell=True, check=True)
+            subprocess.run(['git', 'checkout', sha], cwd=repo_path, check=True)
             print(f"✅ Successfully updated to commit {sha[:8]}")
             return
             
@@ -160,22 +161,22 @@ def download_repo(root_path, full_name, sha, output_root=None):
             print(f"⚠️  Error reusing repository: {e}")
             print(f"🔄 Will try to clone fresh...")
             # Remove corrupted repo and continue to clone
-            subprocess.run(f'rm -rf {repo_path}', shell=True)
+            shutil.rmtree(repo_path, ignore_errors=True)
     
     # ═══════════════════════════════════════════════════════════════
     # Fresh Clone (first time or after error)
     # ═══════════════════════════════════════════════════════════════
     
     if not os.path.exists(f'{root_path}/utils/repo/{author_name}/{repo_name}'):
-        os.system(f'mkdir -p {root_path}/utils/repo/{author_name}/{repo_name}')
+        os.makedirs(f'{root_path}/utils/repo/{author_name}/{repo_name}', exist_ok=True)
     
     # Retry logic for unstable network connections
-    download_cmd = f"git clone https://github.com/{full_name}.git"
+    download_cmd = ['git', *GIT_NET_OPTS, 'clone', f'https://github.com/{full_name}.git']
     max_retries = 3
     for attempt in range(max_retries):
         try:
             print(f"📦 Cloning {full_name} (attempt {attempt + 1}/{max_retries})...")
-            subprocess.run(download_cmd, cwd=f'{root_path}/utils/repo/{author_name}', check=True, shell=True, timeout=600)
+            subprocess.run(download_cmd, cwd=f'{root_path}/utils/repo/{author_name}', check=True, timeout=600)
             print(f"✅ Successfully cloned {full_name}")
             break
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as e:
@@ -189,11 +190,9 @@ def download_repo(root_path, full_name, sha, output_root=None):
     
     move_files_to_repo(f'{root_path}/utils/repo/{author_name}/{repo_name}')
     if os.path.exists(f"{repo_path}/Dockerfile") and not os.path.isdir(f"{repo_path}/Dockerfile"):
-        rm_dockerfile_cmd = f"rm -rf {repo_path}/Dockerfile"
-        subprocess.run(rm_dockerfile_cmd, check=True, shell=True)
+        os.remove(f"{repo_path}/Dockerfile")
 
-    checkout_cmd = f"git checkout {sha}"
-    subprocess.run(checkout_cmd, cwd=repo_path, capture_output=True, shell=True)
+    subprocess.run(['git', 'checkout', sha], cwd=repo_path, capture_output=True)
     
     # Create output directory structure if needed
     if output_root:
@@ -217,8 +216,8 @@ def run_build(repository, commit, root_path='.'):
     if not root_path.endswith('build_agent'):
         root_path = os.path.join(root_path, 'build_agent')
 
-    full_name = repository
-    sha = commit
+    full_name = validate_full_name(repository)
+    sha = validate_sha(commit)
     
     # Determine output_root (must be root_path for compatibility with legacy code)
     # Config.OUTPUT_ROOT is relative to root_path, but output_root itself should be root_path
@@ -250,10 +249,8 @@ def run_build(repository, commit, root_path='.'):
     # Check for old-style patch directory (legacy compatibility)
     old_patch_path = f'{output_root}/output/{full_name}/patch'
     if os.path.exists(old_patch_path):
-        rm_cmd = f"rm -rf {old_patch_path}"
-        subprocess.run(rm_cmd, shell=True, check=True)
-    if not os.path.exists(f'{output_root}/output/{full_name.split("/")[0]}/{full_name.split("/")[1]}'):
-        subprocess.run(f'mkdir -p {output_root}/output/{full_name.split("/")[0]}/{full_name.split("/")[1]}', shell=True)
+        shutil.rmtree(old_patch_path)
+    os.makedirs(f'{output_root}/output/{full_name.split("/")[0]}/{full_name.split("/")[1]}', exist_ok=True)
     
     download_repo(root_path, full_name, sha, output_root)
 
@@ -425,10 +422,14 @@ def main():
 
 
 if __name__ == '__main__':
-    try:
-        subprocess.run('docker rmi $(docker images --filter "dangling=true" -q) > /dev/null 2>&1', shell=True)
-    except:
-        print("No dangling images")
+    # Deleting every dangling image affects other users and jobs on a shared
+    # Docker host, so it is opt-in. Images this run commits are removed by
+    # Sandbox.stop_container().
+    if os.getenv('ABLE_PRUNE_DANGLING_IMAGES', 'false').lower() == 'true':
+        try:
+            subprocess.run(['docker', 'image', 'prune', '-f'], capture_output=True)
+        except Exception:
+            print("No dangling images")
     
     start_time = time.time()
     result = False

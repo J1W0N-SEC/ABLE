@@ -100,28 +100,62 @@ SAMPLE_COUNT=10 MAX_TURNS=50 ./scripts/test_random_sample.sh
 pytest
 ```
 
-The unit tests cover the command splitter, command extraction, tool-command matchers
-and the error parser. They need no Docker or API key. The agent loop and container
-integration are only exercised by real builds.
+The unit tests cover the command splitter, command extraction, tool-command matchers,
+the error parser, the host-side safety checks (Docker and `subprocess` mocked) and the
+container tools (each parses; `code_edit.py` applies a sample diff). They need no
+Docker or API key. The agent loop and real container integration are only exercised
+by real builds.
 
-## Execution safety (hardening follow-up)
+## Execution safety
 
 The agent executes model-generated commands and third-party build scripts. Treat it
-as an experimental runner, not a secure isolation boundary. The three container
-launches no longer request privileged mode; they set no-new-privileges, drop
-NET_RAW and limit processes. Host-side Docker copy commands use argument lists,
-and build runs no longer change source directory permissions or remove unrelated
-dangling Docker images.
+as an experimental runner, not a secure isolation boundary.
 
-Residual risks include the shared writable patch mount, root processes, network
-access, mutable base images and untrusted builds. Use only a disposable, isolated
-VM with no production credentials. Do not expose a Docker socket or sensitive
-host data to the build. Integration testing is required to establish which build
-tools work with the reduced privileges. Historical build results do not validate
-this change.
+What the host side does now (`build_agent/utils/host_safety.py`):
 
-`pytest tests/test_sandbox_security.py` checks the intended source-level invariants;
-it does not exercise real containers.
+- **Containers are not privileged.** Every `containers.run()` call sets
+  `privileged=False`, `no-new-privileges`, drops `NET_RAW` and sets a PID limit
+  (default 4096, `ABLE_PIDS_LIMIT`). A build that really needs an extra capability
+  can opt in per run, e.g. `ABLE_CONTAINER_CAP_ADD=SYS_PTRACE`, instead of getting all
+  of them.
+- **Patch mount is private and read-only.** Diff files used to go to a fixed
+  `/tmp/patch` that the host made world-writable with `sudo chmod -R 777` and mounted
+  read-write into every container. They now go to a per-run `mkdtemp` directory
+  (owner-writable only, `ABLE_PATCH_DIR`) mounted read-only at the same path. No
+  `sudo` is called on the host.
+- **No shell interpolation of inputs.** The repository name and commit are validated
+  (`owner/repo`, 4-40 hex characters) and every host-side `git` / `docker cp` call
+  uses an argument list. Large-repo HTTP settings are passed with `git -c` instead of
+  rewriting the user's global git config.
+- **No host-wide Docker cleanup.** The run removes only the images it committed.
+  Deleting every dangling image on the host is opt-in
+  (`ABLE_PRUNE_DANGLING_IMAGES=true`); `able clean --docker` still prunes after
+  confirmation.
+
+Still true: build commands run as root inside the container, the container has
+network access (needed for `apt`/`pip`), base images are mutable tags, and the build
+scripts are untrusted. Run it only in a disposable VM with no production credentials,
+and never mount the Docker socket or sensitive host data into the build.
+
+`tests/test_sandbox_security.py` mocks Docker and `subprocess` and checks what ABLE
+asks them to do. It does **not** show that every project still builds without
+privileged mode. No real build was run for this change, so the recorded results above
+were all produced with the old privileged configuration.
+
+### `code_edit.py` did not parse from 2025-11-05 until this fix
+
+The comment cleanup in the original history (2025-11-05) broke indentation in
+`build_agent/tools/code_edit.py`, the script the agent runs inside the container to
+apply SEARCH/REPLACE diff blocks. From then on `python /home/tools/code_edit.py`
+stopped with `IndentationError`, so diff-block edits could not be applied (the agent
+could still change files with shell commands). The fix restores the indentation only;
+its syntax tree is identical to the last version that parsed.
+`tests/test_container_tools.py` parses every file in `build_agent/tools` and applies a
+sample diff with `code_edit.py`.
+
+The recorded run above is dated 2025-11-15, after that change. Its logs are not
+in the repository, so it cannot be checked whether that run used the committed
+`code_edit.py` or whether any of its builds attempted a diff-block edit.
 
 ## Known gaps
 

@@ -28,19 +28,13 @@ from download import download
 from outputcollector import OutputCollector
 from helpers import truncate_msg, SAFE_COMMANDS
 from error_parser import extract_critical_errors
+from host_safety import container_security_options, patch_volume
 
 # Feature flag for Command Pattern refactoring
 USE_COMMAND_PATTERN = os.getenv('ARVO_USE_COMMAND_PATTERN', 'false').lower() == 'true'
 
 # Legacy: keep for reference (now imported from helpers)
 safe_cmd = SAFE_COMMANDS
-
-def delete_dangling_image():
-    # Get all dangling image IDs
-    dangling_images = subprocess.check_output('docker images --filter "dangling=true" -q', shell=True).decode('utf-8').strip()
-    # Delete dangling images if any exist
-    if dangling_images:
-        subprocess.run(f'docker rmi {dangling_images} > /dev/null 2>&1', shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 
 def compare_versions(version1, version2):
     # Split version strings
@@ -75,6 +69,9 @@ class Sandbox:
         self.commands = list()
         self.full_name = repo_full_name
         self.root_path = root_path
+        # Image ids created by commit_container(); removed in stop_container()
+        # instead of deleting every dangling image on the host.
+        self.created_images = []
     
     def generate_dockerfile(self):
         """Generate Dockerfile for the build environment."""
@@ -122,6 +119,7 @@ RUN mkdir -p /repo && git config --global --add safe.directory /repo
     def commit_container(self):
         try:
             image = self.container.commit(repository=f"{self.full_name.lower().replace('/', '_').replace('-', '_')}", tag='tmp')
+            self.created_images.append(image.id)
             return True
         except docker.errors.ContainerError:
             return None
@@ -135,21 +133,16 @@ RUN mkdir -p /repo && git config --global --add safe.directory /repo
                 self.container.stop()
                 self.container.remove()
             
-            host_path = '/tmp/patch'
-            container_path = '/tmp/patch'
             self.container = self.client.containers.run(
                 tmp_image_name,
                 detach=True,
                 tty=True,
                 stdin_open=True,
-                volumes={host_path: {'bind': container_path, 'mode': 'rw'}},
-                privileged=False,
-                security_opt=["no-new-privileges:true"],
-                cap_drop=["NET_RAW"],
-                pids_limit=512,
+                volumes=patch_volume(),
                 mem_limit='30g',
                 network_mode='bridge',
                 cpuset_cpus='0-15',
+                **container_security_options()
                 )
 
             self.start_shell()
@@ -172,8 +165,6 @@ RUN mkdir -p /repo && git config --global --add safe.directory /repo
             if not success:
                 raise Exception('Build image error!')
         image = f"{self.namespace}"
-        host_path = '/tmp/patch'
-        container_path = '/tmp/patch'
         try:
             if 'oss-fuzz' in image:
                 self.container = self.client.containers.run(
@@ -182,11 +173,8 @@ RUN mkdir -p /repo && git config --global --add safe.directory /repo
                     detach=True, 
                     tty=True, 
                     stdin_open=True, 
-                    privileged=False,
-                    security_opt=["no-new-privileges:true"],
-                    cap_drop=["NET_RAW"],
-                    pids_limit=512,
-                    volumes={host_path: {'bind': container_path, 'mode': 'rw'}}
+                    volumes=patch_volume(),
+                    **container_security_options()
                     )
             else:
                 self.container = self.client.containers.run(
@@ -194,11 +182,8 @@ RUN mkdir -p /repo && git config --global --add safe.directory /repo
                     detach=True, 
                     tty=True, 
                     stdin_open=True, 
-                    privileged=False,
-                    security_opt=["no-new-privileges:true"],
-                    cap_drop=["NET_RAW"],
-                    pids_limit=512,
-                    volumes={host_path: {'bind': container_path, 'mode': 'rw'}}
+                    volumes=patch_volume(),
+                    **container_security_options()
                     )
 
             source_directory = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -638,6 +623,14 @@ Explanation: Clear all the items in the waiting list.'''
             self.container = None
             tmp_image = f"{self.full_name.lower().replace('/', '_').replace('-', '_')}:tmp"
             subprocess.run(["docker", "rmi", tmp_image], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            # Remove only images this run committed (newest first); an image
+            # still in use or already gone is left alone.
+            for image_id in reversed(self.created_images):
+                try:
+                    self.client.images.remove(image_id)
+                except Exception:
+                    pass
+            self.created_images = []
         return self.commands
 
 

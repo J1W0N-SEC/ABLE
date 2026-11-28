@@ -33,6 +33,11 @@ from pathlib import Path
 import tempfile
 from itertools import groupby
 
+try:
+    from .host_safety import patch_dir
+except ImportError:
+    from host_safety import patch_dir
+
 # Import from helpers.py to avoid duplication
 try:
     from helpers import SAFE_COMMANDS as safe_cmd
@@ -215,13 +220,12 @@ def extract_diffs(text):
     return diffs
 
 def save_diff_description(text):
-    temp_dir = "/tmp/patch"
-    os.makedirs(temp_dir, exist_ok=True)
-    cmd = f"sudo chmod -R 777 {temp_dir}"
-    subprocess.run(cmd, check=True, shell=True)
+    # The container reads this file through a read-only mount of the same
+    # path (see host_safety.patch_volume). No sudo, no world-writable /tmp path.
+    temp_dir = patch_dir()
     with tempfile.NamedTemporaryFile(mode='w+', dir=temp_dir, delete=False) as temp_file:
         temp_file_path = temp_file.name
-        os.chmod(temp_file_path, 0o777)
+        os.chmod(temp_file_path, 0o644)
         temp_file.write(text)
     return temp_file_path
 

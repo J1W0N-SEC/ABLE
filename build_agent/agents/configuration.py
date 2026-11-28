@@ -614,7 +614,7 @@ In addition to typical bash commands, we also provide the following commands tha
 
                         if len(generate_diff.strip()) > 0 and generate_diff_return_code == 0:
                             if not os.path.exists(f'{self.root_dir}/output/{self.full_name}/patch'):
-                                os.system(f'mkdir {self.root_dir}/output/{self.full_name}/patch')
+                                os.makedirs(f'{self.root_dir}/output/{self.full_name}/patch', exist_ok=True)
                             with open(f'{self.root_dir}/output/{self.full_name}/patch/final_patch.diff', 'w') as w0:
                                 w0.write(generate_diff)
                         if dpkg_list_return_code == 0:
@@ -648,7 +648,7 @@ In addition to typical bash commands, we also provide the following commands tha
                             print(f'Generate diff wrong: {e}!')
                         # if len(generate_diff.strip()) > 0 and generate_diff_return_code == 0:
                         if not os.path.exists(f'{self.root_dir}/output/{self.full_name}/patch'):
-                            os.system(f'mkdir {self.root_dir}/output/{self.full_name}/patch')
+                            os.makedirs(f'{self.root_dir}/output/{self.full_name}/patch', exist_ok=True)
                         with open(f'{self.root_dir}/output/{self.full_name}/patch/patch_{diff_no}.diff', 'w') as w0:
                             w0.write(generate_diff + '\n')
                         diff_no += 1
@@ -747,7 +747,7 @@ The edit format is as follows:
 
             if len(generate_diff.strip()) > 0 and generate_diff_return_code == 0:
                 if not os.path.exists(f'{self.root_dir}/output/{self.full_name}/patch'):
-                    os.system(f'mkdir {self.root_dir}/output/{self.full_name}/patch')
+                    os.makedirs(f'{self.root_dir}/output/{self.full_name}/patch', exist_ok=True)
                 with open(f'{self.root_dir}/output/{self.full_name}/patch/final_patch.diff', 'w') as w0:
                     w0.write(generate_diff)
         
