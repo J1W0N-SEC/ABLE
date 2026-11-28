@@ -42,6 +42,17 @@ def test_default_container_options_are_unprivileged():
     assert 'NET_RAW' in opts['cap_drop']
     assert opts['pids_limit'] == host_safety.DEFAULT_PIDS_LIMIT
     assert 'cap_add' not in opts
+    assert opts['mem_limit'] == '30g'
+    assert opts['nano_cpus'] == min(16, os.cpu_count() or 1) * 1_000_000_000
+    assert 'cpuset_cpus' not in opts
+
+
+def test_resource_limits_are_configurable(monkeypatch):
+    monkeypatch.setenv('ABLE_MEM_LIMIT', '6g')
+    monkeypatch.setenv('ABLE_CPUS', '1.5')
+    opts = host_safety.container_security_options()
+    assert opts['mem_limit'] == '6g'
+    assert opts['nano_cpus'] == 1_500_000_000
 
 
 def test_extra_capabilities_are_explicit_opt_in(monkeypatch):
@@ -63,6 +74,8 @@ def _assert_hardened_run(kwargs):
     assert kwargs['privileged'] is False
     assert 'no-new-privileges:true' in kwargs['security_opt']
     assert 'NET_RAW' in kwargs['cap_drop']
+    assert kwargs['mem_limit'] and kwargs['nano_cpus'] > 0
+    assert 'cpuset_cpus' not in kwargs  # rejected by Docker on hosts with < 16 CPUs
     (host, spec), = kwargs['volumes'].items()
     assert spec == {'bind': host, 'mode': 'ro'}
     assert host == os.environ[host_safety.PATCH_DIR_ENV]
@@ -88,7 +101,7 @@ def test_rollback_container_is_unprivileged_with_readonly_patch_mount():
         assert sb.switch_to_pre_image() is True
     kwargs = client.containers.run.call_args.kwargs
     _assert_hardened_run(kwargs)
-    assert kwargs['mem_limit'] == '30g'  # existing resource limits kept
+    assert kwargs['mem_limit'] == '30g'  # same limits as the first container
 
 
 def test_stop_container_removes_only_images_it_committed():

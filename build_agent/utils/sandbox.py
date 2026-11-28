@@ -139,9 +139,7 @@ RUN mkdir -p /repo && git config --global --add safe.directory /repo
                 tty=True,
                 stdin_open=True,
                 volumes=patch_volume(),
-                mem_limit='30g',
                 network_mode='bridge',
-                cpuset_cpus='0-15',
                 **container_security_options()
                 )
 

@@ -174,7 +174,7 @@ proposes. Trusted input: the repository name and commit given on the command lin
 
 | Check | Status |
 | --- | --- |
-| Unit and host-safety tests (`pytest`, Docker and `subprocess` mocked) | 47 pass, 1 skipped on Windows (symlink / mode-bit check) |
+| Unit and host-safety tests (`pytest`, Docker and `subprocess` mocked) | 52 pass, 1 skipped on Windows (symlink / mode-bit check) |
 | `code_edit.py` applies a SEARCH/REPLACE block (run directly, no container) | pass |
 | Containers start and build without privileged mode | **not verified**: no isolated Docker host was available |
 | Diff-block edits inside a container | **not verified** for the same reason |
@@ -190,22 +190,48 @@ ctest and Autotools.
 | curl/curl | `c2d973627bab12abc5486a3f37ce40ed16da0641` | pass (CMake) |
 | imagemagick/imagemagick | `6ef54db88d0ae476df54eda7e843371bf2aedbfc` | pass (Autotools) |
 
-Plan, on a disposable Linux host with Docker:
+### Isolated build check (prepared, not run)
 
-1. Without an LLM: start each container through `Sandbox` with the default options,
-   run the project's usual configure / build / test commands and
-   `python /home/tools/runtest.py`, and apply one diff block with `code_edit.py`. Record
-   any permission errors.
-2. With an LLM: `run_build` on the same three, 50 turns and a one-hour limit as in 2025.
-   Report these as current-version results, separately from the 2025 table.
-3. If a build needs more than the defaults, record which capability and why, and grant
-   only that one via `ABLE_CONTAINER_CAP_ADD` instead of privileged mode.
+`.github/workflows/isolated-build-verify.yml` runs `scripts/verify_isolated_build.py`
+once per repository above on a fresh GitHub-hosted runner. No LLM is used: each project
+is built with fixed commands through the agent's own `Sandbox` code.
 
-Options for that host: a GitHub Actions job in this private repository
-(`ubuntu-latest` has Docker; free-plan minutes, a several-GB OSS-Fuzz base image pull,
-and an `OPENAI_API_KEY` repository secret for step 2); a throwaway cloud VM (hourly
-cost); or Docker inside WSL2 on a workstation (changes that machine, so not
-recommended). Step 2 also costs LLM API usage for up to 3 × 50 turns.
+- **Starts only** when a commit is pushed to the branch `verify/isolated-build` (or by
+  hand from that branch); no other push or pull request triggers it.
+- **Permissions:** the job token is `contents: read` on this repository and is not kept
+  in the checkout. No repository secrets are referenced, `OPENAI_API_KEY` and
+  `ANTHROPIC_API_KEY` are empty (the script refuses to run otherwise), and the LLM API
+  hosts are blocked on the runner. Actions are pinned to commits. The runner is
+  discarded after the job.
+- **Pass criteria**, per repository (recorded in `verify-out/*.json`, uploaded as a
+  7-day artifact):
+  - least privilege, read back with `docker inspect` on the first and the rollback
+    container: not privileged, `no-new-privileges`, `NET_RAW` dropped and nothing added,
+    only the patch directory mounted and read-only (writes from the container fail), no
+    Docker socket;
+  - resource limits: PID limit 4096, memory 6 GB, CPU quota 2, no cpuset pin; job time
+    limit 120 minutes, 45 minutes per build step;
+  - function: `code_edit.py` applies a diff block inside the container, the agent shell
+    reports exit codes, rollback restarts from the committed image, and committed images
+    are removed afterwards;
+  - build: the configure / build commands exit 0, `runtest.py` reports success, and no
+    step output shows a permission error.
+- **Cost:** about 60-90 runner minutes for the three jobs (cap 360). A private
+  repository on GitHub Free includes 2,000 Linux minutes a month; beyond that Linux
+  minutes are billed at about $0.008 each, and only if a payment method and a spending
+  limit above $0 are set. Artifact storage is a few MB.
+- **Not covered:** the LLM run (`run_build`, step 2 of the 2025 setup), which needs an
+  API key as a repository secret and API spending; and build failures caused by the fixed
+  commands rather than by permissions (the log separates the two).
+
+### Rollback container pinned CPUs 0-15 (fixed)
+
+`switch_to_pre_image()` started the rollback container with `cpuset_cpus='0-15'`. Docker
+rejects that on a host with fewer than 16 CPUs, and the old container had already been
+removed, so on such a host a rollback left the agent without a container. Memory and
+CPU limits are now set in one place (`host_safety.container_resource_options()`: 30g and
+min(16, host CPUs) by default, `ABLE_MEM_LIMIT` / `ABLE_CPUS` to override) and applied to
+every container, using a CPU quota instead of a CPU pin.
 
 ## Known gaps
 

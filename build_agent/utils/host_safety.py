@@ -22,6 +22,8 @@ _SHA_RE = re.compile(r'^[0-9a-fA-F]{4,40}$')
 
 PATCH_DIR_ENV = 'ABLE_PATCH_DIR'
 DEFAULT_PIDS_LIMIT = 4096
+DEFAULT_MEM_LIMIT = '30g'
+DEFAULT_MAX_CPUS = 16
 
 
 def validate_full_name(full_name):
@@ -91,4 +93,21 @@ def container_security_options():
     cap_add = [c.strip().upper() for c in os.getenv('ABLE_CONTAINER_CAP_ADD', '').split(',') if c.strip()]
     if cap_add:
         options['cap_add'] = cap_add
+    options.update(container_resource_options())
     return options
+
+
+def container_resource_options():
+    """Memory and CPU limits, the same for the first container and every rollback.
+
+    The rollback container used to pin cpuset_cpus='0-15'. Docker rejects that on a
+    host with fewer than 16 CPUs, and switch_to_pre_image() had already removed the
+    old container, so after the first failed command the agent had no container
+    left. A CPU quota (nano_cpus) works on any host. ABLE_MEM_LIMIT / ABLE_CPUS
+    override the defaults (30g, and min(16, CPUs on the host)).
+    """
+    cpus = float(os.getenv('ABLE_CPUS', str(min(DEFAULT_MAX_CPUS, os.cpu_count() or 1))))
+    return {
+        'mem_limit': os.getenv('ABLE_MEM_LIMIT', DEFAULT_MEM_LIMIT),
+        'nano_cpus': int(cpus * 1_000_000_000),
+    }
