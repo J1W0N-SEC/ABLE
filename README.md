@@ -196,8 +196,9 @@ ctest and Autotools.
 once per repository above on a fresh GitHub-hosted runner. No LLM is used: each project
 is built with fixed commands through the agent's own `Sandbox` code.
 
-- **Starts only** when a commit is pushed to the branch `verify/isolated-build` (or by
-  hand from that branch); no other push or pull request triggers it.
+- **Starts only** when a commit is pushed to the branch `verify/isolated-build`:
+  `git push origin security/least-privilege-20261128:verify/isolated-build`. No other
+  push or pull request triggers it (the manual trigger needs the file on `main`).
 - **Permissions:** the job token is `contents: read` on this repository and is not kept
   in the checkout. No repository secrets are referenced, `OPENAI_API_KEY` and
   `ANTHROPIC_API_KEY` are empty (the script refuses to run otherwise), and the LLM API

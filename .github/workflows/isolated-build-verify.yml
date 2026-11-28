@@ -3,8 +3,8 @@
 # secrets: scripts/verify_isolated_build.py builds each one with fixed commands through
 # the agent's own Sandbox code.
 #
-# It runs only when a commit is pushed to the branch "verify/isolated-build" (or when
-# started by hand from that branch), never on other pushes or pull requests.
+# It runs only when a commit is pushed to the branch "verify/isolated-build", never on
+# other pushes or pull requests (workflow_dispatch works once the file is on main).
 name: isolated-build-verify
 
 on:
