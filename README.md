@@ -176,9 +176,9 @@ proposes. Trusted input: the repository name and commit given on the command lin
 | --- | --- |
 | Unit and host-safety tests (`pytest`, Docker and `subprocess` mocked) | 52 pass, 1 skipped on Windows (symlink / mode-bit check) |
 | `code_edit.py` applies a SEARCH/REPLACE block (run directly, no container) | pass |
-| Containers start and build without privileged mode | **not verified**: no isolated Docker host was available |
-| Diff-block edits inside a container | **not verified** for the same reason |
-| Any end-to-end result with the current code | **none**; the 2025-11-15 table above was produced with the old privileged configuration, at a time when the committed `code_edit.py` did not parse |
+| Containers start and build without privileged mode | **verified 2026-11-29** on GitHub-hosted runners (runs 46206088264, 46206674163): all three repositories build, `runtest.py` succeeds, no permission errors |
+| Diff-block edits inside a container | **verified 2026-11-29**: `code_edit.py` applies a block in the container on all three |
+| Any end-to-end result with the current code | **none with the LLM**; the runs above use fixed build commands. The 2025-11-15 table was produced with the old privileged configuration, at a time when the committed `code_edit.py` did not parse |
 
 Representative repositories, chosen before any run: all three passed in the
 2025-11-15 run, so a failure would point at the privilege change. They cover CMake +
@@ -224,6 +224,30 @@ is built with fixed commands through the agent's own `Sandbox` code.
 - **Not covered:** the LLM run (`run_build`, step 2 of the 2025 setup), which needs an
   API key as a repository secret and API spending; and build failures caused by the fixed
   commands rather than by permissions (the log separates the two).
+
+### Isolated build check: results (2026-11-29)
+
+| Repository | Least privilege and limits (first and rollback container) | Build | `runtest.py` |
+| --- | --- | --- | --- |
+| Blosc/c-blosc2 | pass | pass (with `-DBUILD_FUZZERS=OFF`) | pass, 1666/1666 ctest tests |
+| curl/curl | pass | pass | pass (no test target found, so artifacts only) |
+| imagemagick/imagemagick | pass | pass | pass (no `make test` target, so artifacts only) |
+
+- Read back with `docker inspect` on every container: not privileged, `no-new-privileges`,
+  `NET_RAW` dropped and nothing added, PID limit 4096, memory 6 GB, CPU quota 2, no cpuset
+  pin, only the patch directory mounted (read-only; writes from the container fail), no
+  Docker socket. Rollback restarted from the committed image, and committed images were
+  removed afterwards.
+- The first run failed c-blosc2 only in its fuzz targets: the OSS-Fuzz image sets
+  `LIB_FUZZING_ENGINE` to a library that exists only inside OSS-Fuzz's compile step. The
+  library itself built. The second run turned the fuzz targets off.
+- **Intermittent agent shell exit codes:** in the second run, `Session.execute('false')`
+  returned 0 for ImageMagick; the same check passed for all three in the first run and for
+  the other two in the second. This is the pexpect output parsing in
+  `utils/sandbox.py`, not the container settings: a failed command can be reported to the
+  agent as successful. Not fixed here.
+- 29 runner minutes in total (13 + 16), about 70 KB of artifacts. Peak memory and CPU
+  inside the containers were not measured; the limits were set and read back.
 
 ### Rollback container pinned CPUs 0-15 (fixed)
 
