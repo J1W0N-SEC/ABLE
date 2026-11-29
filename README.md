@@ -296,9 +296,22 @@ every container, using a CPU quota instead of a CPU pin.
 
 ## Credits and license
 
-ABLE is a derivative of Repo2Run by Bytedance Ltd. (paper:
-[arXiv:2502.13681](https://arxiv.org/abs/2502.13681)), distributed under the Apache
-License 2.0 (`LICENSE`). Upstream copyright headers are kept in the source files.
+ABLE is a derivative of [Repo2Run](https://github.com/bytedance/Repo2Run) by Bytedance
+Ltd. (paper: [arXiv:2502.13681](https://arxiv.org/abs/2502.13681)), distributed under the
+Apache License 2.0 (`LICENSE`). Repo2Run has no NOTICE file.
+
+- Files copied unchanged from Repo2Run keep Bytedance's copyright header.
+- Files ABLE changed (and `utils/helpers.py`, which holds code moved out of Repo2Run's
+  sandbox) keep that header and add the line "Modified by Jiwon Hwang for ABLE".
+- Files written for ABLE carry "Copyright (2025-2026) Jiwon Hwang (ABLE)" and the
+  Apache-2.0 identifier. Files without a header (`utils/host_safety.py`,
+  `tools/runtest.py`, which replaces Repo2Run's Python test runner, `scripts/`, `tests/`)
+  are ABLE's and under the same license.
+- `tools/code_edit.py` includes code from
+  [Aider](https://github.com/Aider-AI/aider) (Apache-2.0), as its header states.
+- At run time ABLE uses the OSS-Fuzz `base-builder` image (Apache-2.0); it is pulled, not
+  redistributed. `random_tests/` lists public repository / commit pairs from
+  [ARVO-Meta](https://github.com/n132/ARVO-Meta) (BSD-2-Clause).
 
 ## Development process (AI-assisted)
 
