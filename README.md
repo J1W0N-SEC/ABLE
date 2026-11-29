@@ -11,8 +11,12 @@ target usually means building a project at an old commit, and C/C++ builds fail 
 many project-specific ways (CMake / Autotools / Meson / Bazel, missing `-dev`
 packages, compiler-version warnings promoted to errors).
 
-Status: research prototype. Building and verifying works for the projects listed below;
-Dockerfile generation from a successful run is experimental and not yet verified.
+Status: research prototype. The recorded agent run (2025-11-15, below) built 6 of 8
+sampled projects, under the old privileged container configuration. With the current
+unprivileged containers, three of those projects were built and checked with fixed
+commands on 2026-11-29 (see "Verification status"); an end-to-end agent run with the
+current code has not been done. Dockerfile generation from a successful run is
+experimental and not yet verified.
 
 ## How it works
 
@@ -101,10 +105,15 @@ pytest
 ```
 
 The unit tests cover the command splitter, command extraction, tool-command matchers,
-the error parser, the host-side safety checks (Docker and `subprocess` mocked) and the
-container tools (each parses; `code_edit.py` applies a sample diff). They need no
-Docker or API key. The agent loop and real container integration are only exercised
-by real builds.
+the error parser, the host-side safety checks (Docker and `subprocess` mocked), the
+agent shell's exit status (`tests/test_exit_status.py`: a real bash behind a simulated
+terminal) and the container tools (each parses; `code_edit.py` applies a sample diff).
+They need no Docker or API key.
+
+Real containers are exercised by `scripts/verify_isolated_build.py`, which builds three
+projects with fixed commands through the agent's `Sandbox` code (see "Verification
+status"). The agent loop itself, with the LLM choosing the commands, is only exercised
+by a real agent run.
 
 ## Execution safety
 
@@ -115,7 +124,8 @@ What the host side does now (`build_agent/utils/host_safety.py`):
 
 - **Containers are not privileged.** Every `containers.run()` call sets
   `privileged=False`, `no-new-privileges`, drops `NET_RAW` and sets a PID limit
-  (default 4096, `ABLE_PIDS_LIMIT`). A build that really needs an extra capability
+  (default 4096, `ABLE_PIDS_LIMIT`) plus memory and CPU limits (default 30g and
+  min(16, host CPUs); `ABLE_MEM_LIMIT`, `ABLE_CPUS`). A build that really needs an extra capability
   can opt in per run, e.g. `ABLE_CONTAINER_CAP_ADD=SYS_PTRACE`, instead of getting all
   of them.
 - **Patch mount is private and read-only.** Diff files used to go to a fixed
@@ -138,9 +148,11 @@ scripts are untrusted. Run it only in a disposable VM with no production credent
 and never mount the Docker socket or sensitive host data into the build.
 
 `tests/test_sandbox_security.py` mocks Docker and `subprocess` and checks what ABLE
-asks them to do. It does **not** show that every project still builds without
-privileged mode. No real build was run for this change, so the recorded results above
-were all produced with the old privileged configuration.
+asks them to do. Real unprivileged containers were checked on 2026-11-29: three
+projects built with fixed commands, and every container's privilege, mount and limit
+settings were read back (see "Verification status"). That does not show that every
+project builds without privileged mode, and the recorded agent results above were
+produced with the old privileged configuration.
 
 ### `code_edit.py` did not parse from 2025-11-05 until this fix
 
