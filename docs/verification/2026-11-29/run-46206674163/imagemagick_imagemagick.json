@@ -1,0 +1,193 @@
+{
+  "repo": "imagemagick/imagemagick",
+  "sha": "6ef54db88d0ae476df54eda7e843371bf2aedbfc",
+  "checks": {
+    "checkout at the pre-selected commit": {
+      "ok": true,
+      "detail": "6ef54db88d0ae476df54eda7e843371bf2aedbfc"
+    },
+    "first container: not privileged": {
+      "ok": true,
+      "detail": false
+    },
+    "first container: no-new-privileges": {
+      "ok": true,
+      "detail": [
+        "no-new-privileges:true"
+      ]
+    },
+    "first container: NET_RAW dropped, nothing added": {
+      "ok": true,
+      "detail": {
+        "drop": [
+          "NET_RAW"
+        ],
+        "add": null
+      }
+    },
+    "first container: pids limit": {
+      "ok": true,
+      "detail": 4096
+    },
+    "first container: memory limit set": {
+      "ok": true,
+      "detail": 6442450944
+    },
+    "first container: CPU quota set, no cpuset pin": {
+      "ok": true,
+      "detail": {
+        "nano_cpus": 2000000000,
+        "cpuset": ""
+      }
+    },
+    "first container: only the patch directory is mounted, read-only": {
+      "ok": true,
+      "detail": [
+        [
+          "/tmp/able-patch-79cwsujv",
+          "/tmp/able-patch-79cwsujv",
+          false
+        ]
+      ]
+    },
+    "first container: Docker socket not mounted": {
+      "ok": true,
+      "detail": [
+        [
+          "/tmp/able-patch-79cwsujv",
+          "/tmp/able-patch-79cwsujv",
+          false
+        ]
+      ]
+    },
+    "runs as root inside the container (expected)": {
+      "ok": true,
+      "detail": ""
+    },
+    "patch mount is not writable from the container": {
+      "ok": true,
+      "detail": "touch: cannot touch '/tmp/able-patch-79cwsujv/probe': Read-only file system\nrc=1"
+    },
+    "code_edit.py applies a diff block in the container": {
+      "ok": true,
+      "detail": 0
+    },
+    "agent shell reports exit codes (0 and 1)": {
+      "ok": false,
+      "detail": [
+        0,
+        0
+      ]
+    },
+    "rollback restarts from the committed image": {
+      "ok": true,
+      "detail": true
+    },
+    "rollback container: not privileged": {
+      "ok": true,
+      "detail": false
+    },
+    "rollback container: no-new-privileges": {
+      "ok": true,
+      "detail": [
+        "no-new-privileges:true"
+      ]
+    },
+    "rollback container: NET_RAW dropped, nothing added": {
+      "ok": true,
+      "detail": {
+        "drop": [
+          "NET_RAW"
+        ],
+        "add": null
+      }
+    },
+    "rollback container: pids limit": {
+      "ok": true,
+      "detail": 4096
+    },
+    "rollback container: memory limit set": {
+      "ok": true,
+      "detail": 6442450944
+    },
+    "rollback container: CPU quota set, no cpuset pin": {
+      "ok": true,
+      "detail": {
+        "nano_cpus": 2000000000,
+        "cpuset": ""
+      }
+    },
+    "rollback container: only the patch directory is mounted, read-only": {
+      "ok": true,
+      "detail": [
+        [
+          "/tmp/able-patch-79cwsujv",
+          "/tmp/able-patch-79cwsujv",
+          false
+        ]
+      ]
+    },
+    "rollback container: Docker socket not mounted": {
+      "ok": true,
+      "detail": [
+        [
+          "/tmp/able-patch-79cwsujv",
+          "/tmp/able-patch-79cwsujv",
+          false
+        ]
+      ]
+    },
+    "rollback container still has the repository": {
+      "ok": true,
+      "detail": ""
+    },
+    "build commands succeed": {
+      "ok": true,
+      "detail": {
+        "name": "build 2",
+        "cmd": "cd /repo && make -j\"$(nproc)\"",
+        "returncode": 0,
+        "seconds": 153
+      }
+    },
+    "runtest.py reports success": {
+      "ok": true,
+      "detail": 0
+    },
+    "no permission errors in any step output": {
+      "ok": true,
+      "detail": []
+    },
+    "committed images removed": {
+      "ok": true,
+      "detail": []
+    }
+  },
+  "steps": [
+    {
+      "name": "code_edit",
+      "cmd": "python /home/tools/code_edit.py -t /tmp/able-patch-79cwsujv/edit_probe.txt -p /tmp/able_probe",
+      "returncode": 0,
+      "seconds": 0
+    },
+    {
+      "name": "build 1",
+      "cmd": "cd /repo && ./configure --disable-docs",
+      "returncode": 0,
+      "seconds": 22
+    },
+    {
+      "name": "build 2",
+      "cmd": "cd /repo && make -j\"$(nproc)\"",
+      "returncode": 0,
+      "seconds": 153
+    },
+    {
+      "name": "runtest",
+      "cmd": "python /home/tools/runtest.py",
+      "returncode": 0,
+      "seconds": 1
+    }
+  ],
+  "permission_errors": []
+}

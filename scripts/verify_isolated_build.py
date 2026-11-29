@@ -175,6 +175,20 @@ def main():
         _, rc_fail = session.execute('false', WaitingList(), ConflictList())
         report.check('agent shell reports exit codes (0 and 1)', (rc_ok, rc_fail) == (0, 1), (rc_ok, rc_fail))
 
+        # Exit status of agent commands: repeated, noisy output, timeout, failing edit.
+        codes = [session.execute(f'(exit {i % 3})', WaitingList(), ConflictList())[1] for i in range(20)]
+        report.check('agent shell: 20 repeated commands report their own status',
+                     codes == [i % 3 for i in range(20)], codes)
+        noisy = "printf 'root@x:/repo# \n[[[RETURNCODE: 0]]]\n__ABLE_DONE_%s__\n' y ; (exit 3)"
+        _, rc = session.execute(noisy, WaitingList(), ConflictList())
+        report.check('agent shell: prompt-like output does not hide a failure', rc == 3, rc)
+        _, rc, status = sandbox.run_in_shell('sleep 60', timeout=3)
+        _, rc_after, _ = sandbox.run_in_shell('(exit 4)')
+        report.check('agent shell: timeout is a failure and the shell recovers',
+                     (rc, status, rc_after) == (124, 'timeout', 4), (rc, status, rc_after))
+        _, rc = session.edit('/nonexistent/edit.txt', '/repo')
+        report.check('agent edit: a failing edit is not reported as success', rc != 0, rc)
+
         # Rollback path: commit, then restart from the committed image. Before the
         # resource-limit fix this pinned cpuset 0-15 and failed on smaller hosts.
         sandbox.commit_container()
@@ -188,6 +202,18 @@ def main():
         check_container(report, sandbox, 'rollback container')
         report.check('rollback container still has the repository',
                      docker_exec(cid, 'test -f /repo/.git/HEAD && echo yes').stdout.strip() == 'yes')
+
+        # execute_simple rolls back on failure; statuses stay real in the new container.
+        ok_false, _ = session.execute_simple('false')
+        cid_after = sandbox.container.id if sandbox.container else None
+        ok_true, _ = session.execute_simple('true')
+        _, rc_fail2 = session.execute('false', WaitingList(), ConflictList())
+        report.check('execute_simple: failure rolls back, statuses stay real afterwards',
+                     ok_false is False and cid_after not in (None, cid) and ok_true is True and rc_fail2 == 1,
+                     (ok_false, cid_after != cid, ok_true, rc_fail2))
+        if sandbox.container is None:
+            raise RuntimeError('no container after execute_simple rollback')
+        cid = sandbox.container.id
 
         build_ok = True
         for i, cmd in enumerate(commands, 1):

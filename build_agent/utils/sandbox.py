@@ -21,6 +21,7 @@ import subprocess
 import os 
 import re
 import glob
+import secrets
 import sys
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from parser.parse_command import match_download, match_runtest, match_conflict_solve, match_waitinglist_add, match_waitinglist_addfile, match_conflictlist_clear, match_waitinglist_clear, match_waitinglist_show, match_conflictlist_show, match_clear_configuration
@@ -35,6 +36,26 @@ USE_COMMAND_PATTERN = os.getenv('ARVO_USE_COMMAND_PATTERN', 'false').lower() == 
 
 # Legacy: keep for reference (now imported from helpers)
 safe_cmd = SAFE_COMMANDS
+
+# Exit status of a shell command, as the agent sees it.
+#
+# The status used to be parsed from terminal output: the command was sent as
+# `CMD ; echo "[[[RETURNCODE: $?]]]" ; sleep 0.5` and the code waited for the
+# prompt regex. When that regex matched early (a stale prompt in the buffer, or
+# prompt-like text in the output), the marker was missing and the fallback ran
+# `echo $?`, which reported the status of `sleep 0.5`: 0. Timeouts and
+# exceptions were also mapped to 0. A failed command could therefore reach the
+# agent as a success.
+#
+# Now every command gets a random nonce. The shell writes the command's `$?` to
+# /tmp/.able-rc-<nonce>, the host reads that file with `docker exec`, and the
+# host waits for a marker only the finished command can print. Output parsing
+# never decides success: a timeout, a dead shell, or a missing / unreadable
+# status file is reported with a non-zero code.
+PROMPT_RE = r'root@[^\r\n]*:[^\r\n]*# '
+STATUS_TIMEOUT = 124   # command did not finish within the timeout (interrupted)
+STATUS_UNKNOWN = 125   # no exit status recorded (shell died, file missing or unreadable)
+_ANSI_NOISE = ('\x1b[?2004l', '\x1b[?2004h')
 
 def compare_versions(version1, version2):
     # Split version strings
@@ -218,10 +239,95 @@ RUN mkdir -p /repo && git config --global --add safe.directory /repo
             if self.shell and self.shell.isalive():
                 self.shell.close(force=True)
             command = f'docker exec -it -w /repo {self.container.id} /bin/bash'
-            self.shell = pexpect.spawn(command, maxread=1000000)
+            # Wide terminal: readline must not wrap the command line it echoes.
+            self.shell = pexpect.spawn(command, maxread=1000000, dimensions=(50, 4000))
             self.shell.expect([r'\$ ', r'# '], timeout=600)
+            self.sync_shell(timeout=60)
         else:
             raise Exception("Container not started. Call start_container() first.")
+
+    def sync_shell(self, timeout=30):
+        """Wait until the shell has printed everything queued so far."""
+        nonce = secrets.token_hex(8)
+        self.shell.sendline(f"printf '__ABLE_SYNC_%s__\\n' {nonce}")
+        self.shell.expect_exact(f'__ABLE_SYNC_{nonce}__', timeout=timeout)
+        try:
+            self.shell.expect(PROMPT_RE, timeout=10)
+        except (pexpect.TIMEOUT, pexpect.EOF):
+            pass
+
+    def read_exit_status(self, path):
+        """The exit status the shell recorded in `path`, read with docker exec; None if absent."""
+        try:
+            result = self.container.exec_run(['cat', path])
+            self.container.exec_run(['rm', '-f', path])
+        except Exception:
+            return None
+        code, output = (result.exit_code, result.output) if hasattr(result, 'exit_code') else result
+        if code != 0 or output is None:
+            return None
+        text = output.decode('utf-8', 'replace').strip() if isinstance(output, bytes) else str(output).strip()
+        return int(text) if re.fullmatch(r'\d{1,3}', text) else None
+
+    @staticmethod
+    def _clean_output(raw, nonce=None):
+        text = raw.decode('utf-8', 'replace') if isinstance(raw, bytes) else (raw or '')
+        for noise in _ANSI_NOISE:
+            text = text.replace(noise, '')
+        if nonce:
+            # Drop the echoed command line: it is the only text that contains the nonce.
+            idx = text.rfind(nonce)
+            if idx != -1:
+                eol = text.find('\n', idx)
+                text = text[eol + 1:] if eol != -1 else ''
+        return text.replace('\r\n', '\n').replace('\r', '').strip()
+
+    def run_in_shell(self, command, timeout=600):
+        """Run one command in the persistent shell.
+
+        Returns (output, returncode, status). status is 'ok' (returncode is the
+        command's real exit status), 'timeout' (returncode STATUS_TIMEOUT; the
+        command was interrupted), 'eof' (the shell exited; returncode
+        STATUS_UNKNOWN; a new shell is started) or 'missing' (no status recorded;
+        returncode STATUS_UNKNOWN). Only 'ok' can carry 0.
+        """
+        nonce = secrets.token_hex(8)
+        rc_path = f'/tmp/.able-rc-{nonce}'
+        body = command.rstrip()
+        while body.endswith(';') and not body.endswith(';;'):
+            body = body[:-1].rstrip()
+        # `cmd &` must not be followed by `;`; its status is that of starting the job.
+        sep = ' ' if body.endswith('&') and not body.endswith('&&') else ' ; '
+        line = (f"{body}{sep}__able_rc=$? ; printf '%s' \"$__able_rc\" > {rc_path} ; "
+                f"printf '\\n__ABLE_DONE_%s__\\n' {nonce}")
+        self.shell.sendline(line)
+        try:
+            self.shell.expect_exact(f'__ABLE_DONE_{nonce}__', timeout=timeout)
+        except pexpect.TIMEOUT:
+            partial = self._clean_output(self.shell.before, nonce)
+            self._recover_after_timeout()
+            return partial, STATUS_TIMEOUT, 'timeout'
+        except pexpect.EOF:
+            partial = self._clean_output(self.shell.before, nonce)
+            self.start_shell()
+            return partial, STATUS_UNKNOWN, 'eof'
+        output = self._clean_output(self.shell.before, nonce)
+        try:
+            self.shell.expect(PROMPT_RE, timeout=30)
+        except (pexpect.TIMEOUT, pexpect.EOF):
+            pass
+        code = self.read_exit_status(rc_path)
+        if code is None:
+            return output, STATUS_UNKNOWN, 'missing'
+        return output, code, 'ok'
+
+    def _recover_after_timeout(self):
+        """Interrupt the running command; if the shell does not answer, start a new one."""
+        try:
+            self.shell.sendintr()
+            self.sync_shell(timeout=30)
+        except (pexpect.TIMEOUT, pexpect.EOF, OSError):
+            self.start_shell()
 
     def get_session(self):
         self.start_shell()
@@ -239,64 +345,23 @@ RUN mkdir -p /repo && git config --global --add safe.directory /repo
                     except ImportError:
                         self.command_executor = None
             
-            def get_returncode(self):
-                echo_returncode = '''echo $?'''
-                self.sandbox.shell.sendline(echo_returncode)
-                self.sandbox.shell.expect([r'root@.*:.*# '], timeout=600)
-                output = self.sandbox.shell.before.decode('utf-8').strip()
-                output = output.replace('\x1b[?2004l\r', '')
-
-                output_lines1 = output.split('\r\n')
-
-                if len(output_lines1) > 1:
-                    last_line = output_lines1[-1]
-                    output_lines1 = output_lines1[1:-1]
-                    ansi_idx = last_line.find('''\x1b[''')
-                    if ansi_idx != -1 and len(last_line[:ansi_idx].strip()) > 0:
-                        output_lines1.append(last_line[:ansi_idx].strip())
-                return_code = '\n'.join(output_lines1).strip()
-                return int(return_code)
-
             def execute_simple(self, command, timeout=600):
                 self.sandbox.commit_container()
-                if command[-1] != '&':
-                    start_time = time.time()
-                    self.sandbox.commands.append({"command": command, "returncode": -2, "time": -1, "dir": '/'})
-                    self.sandbox.shell.sendline(command + " ; sleep 0.5")
-                    self.sandbox.commands[-1]["returncode"] = -1
-                else:
-                    start_time = time.time()
-                    self.sandbox.commands.append({"command": command, "returncode": -2, "time": -1, "dir": '/'})
-                    self.sandbox.shell.sendline(command)
-                    self.sandbox.commands[-1]["returncode"] = -1
-
-                self.sandbox.shell.expect([r'root@.*:.*# '], timeout=600)
-                end_time = time.time()
-                elapsed_time = end_time - start_time
-                self.sandbox.commands[-1]["time"] = elapsed_time
-
-                output = self.sandbox.shell.before.decode('utf-8').strip()
-                output = output.replace('\x1b[?2004l\r', '')
-                output_lines = output.split('\r\n')
-
-                if len(output_lines) > 1:
-                    last_line = output_lines[-1]
-                    output_lines = output_lines[1:-1]
-                    ansi_idx = last_line.find('''\x1b[''')
-                    if ansi_idx != -1 and len(last_line[:ansi_idx].strip()) > 0:
-                        output_lines.append(last_line[:ansi_idx].strip())
-                res = '\n'.join(output_lines).strip()
+                start_time = time.time()
+                self.sandbox.commands.append({"command": command, "returncode": -2, "time": -1, "dir": '/'})
+                res, return_code, status = self.sandbox.run_in_shell(command, timeout=timeout)
+                self.sandbox.commands[-1]["time"] = time.time() - start_time
+                self.sandbox.commands[-1]['returncode'] = return_code
                 if len(res.split(' ')) > 5000:
                     res_words = res.split(' ')
                     res = "The output is too long, so we've truncated it to show you the first and last 2500 words.\n"
                     res += (' '.join(res_words[:2500]) + '\n...\n' + ' '.join(res_words[-2500:]))
-                return_code = self.get_returncode()
-                self.sandbox.commands[-1]['returncode'] = return_code
-                if str(return_code) == '0':
+                if status == 'timeout':
+                    res = f"Error: Command '{command}' timed out after {timeout} seconds.\n" + res
+                if return_code == 0:
                     return True, res
-                else:
-                    self.sandbox.switch_to_pre_image()
-                    return False, res
+                self.sandbox.switch_to_pre_image()
+                return False, res
 
             def execute(self, command, waiting_list, conflict_list, timeout=600):
                 """Execute command in container shell."""
@@ -310,39 +375,12 @@ RUN mkdir -p /repo && git config --global --add safe.directory /repo
                         return 'You are not allowed to use commands like `hatch shell` that would open a new shell!!!', -1
                     
                     if '$pwd$' == command.lower().strip():
-                        command = 'pwd'
-                        self.sandbox.shell.sendline(command)
-                        self.sandbox.shell.expect([r'root@.*:.*# '], timeout=600)
-                        output = self.sandbox.shell.before.decode('utf-8').strip()
-                        output = output.replace('\x1b[?2004l\r', '')
-                        output_lines = output.split('\r\n')
+                        output, code, _ = self.sandbox.run_in_shell('pwd', timeout=600)
+                        return (output.splitlines() or [''])[0], code
 
-                        if len(output_lines) > 1:
-                            last_line = output_lines[-1]
-                            output_lines = output_lines[1:-1]
-                            ansi_idx = last_line.find('''\x1b[''')
-                            if ansi_idx != -1 and len(last_line[:ansi_idx].strip()) > 0:
-                                output_lines.append(last_line[:ansi_idx].strip())
-                        return output_lines[0], 0
-                    
                     if '$pip list --format json$' == command.lower().strip():
-                        command = 'pip list --format json'
-                        self.sandbox.shell.sendline(command)
-                        self.sandbox.shell.expect([r'root@.*:.*# '], timeout=600)
-                        
-                        output = self.sandbox.shell.before.decode('utf-8').strip()
-                        output = output.replace('\x1b[?2004l\r', '')
-                        
-                        
-                        output_lines = output.split('\r\n')
-
-                        if len(output_lines) > 1:
-                            last_line = output_lines[-1]
-                            output_lines = output_lines[1:-1]
-                            ansi_idx = last_line.find('''\x1b[''')
-                            if ansi_idx != -1 and len(last_line[:ansi_idx].strip()) > 0:
-                                output_lines.append(last_line[:ansi_idx].strip())
-                        return output_lines[0], 0
+                        output, code, _ = self.sandbox.run_in_shell('pip list --format json', timeout=600)
+                        return (output.splitlines() or [''])[0], code
 
                     if match_download(command):
                         with OutputCollector() as collector:
@@ -421,79 +459,23 @@ RUN mkdir -p /repo && git config --global --add safe.directory /repo
                         if 'apt-get install' in command:
                             command_timeout = 1800  # 30 minutes for package installation
                         
-                        if command[-1] != '&':
-                            if not (command.split()[0].strip() in safe_cmd and '>' not in command):
-                                self.sandbox.commit_container()
-                            start_time = time.time()
-                            dir, return_code = self.execute('$pwd$', waiting_list, conflict_list)
-                            self.sandbox.commands.append({"command": command, "returncode": -2, "time": -1, "dir": dir})
-                            # v3.9 FIX: Capture ACTUAL returncode (not sleep's!)
-                            # Bug: " ; sleep 0.5" → $? returns 0 (sleep's exit code)
-                            # Fix: ' ; echo "[[[RETURNCODE: $?]]]" ; sleep 0.5'
-                            self.sandbox.shell.sendline(command + ' ; echo "[[[RETURNCODE: $?]]]" ; sleep 0.5')
-                            self.sandbox.commands[-1]["returncode"] = -1
-                        else:
-                            if not (command.split()[0].strip() in safe_cmd and '>' not in command):
-                                self.sandbox.commit_container()
-                            start_time = time.time()
-                            dir, return_code = self.execute('$pwd$', waiting_list, conflict_list)
-                            self.sandbox.commands.append({"command": command, "returncode": -2, "time": -1, "dir": dir})
-                            self.sandbox.shell.sendline(command)
-                            self.sandbox.commands[-1]["returncode"] = -1
-
-                        self.sandbox.shell.expect([r'root@.*:.*# '], timeout=command_timeout)
-                        end_time = time.time()
-                        elasped_time = end_time - start_time
-                        self.sandbox.commands[-1]["time"] = elasped_time
-
-                        
-                        output = self.sandbox.shell.before.decode('utf-8').strip()
-                        output = output.replace('\x1b[?2004l\r', '')
-
-                        # 🔧 v3.9: Parse returncode from marker FIRST (before output processing)
-                        return_code = 0
-                        if '[[[RETURNCODE:' in output:
-                            try:
-                                rc_start = output.rfind('[[[RETURNCODE:') + len('[[[RETURNCODE:')
-                                rc_end = output.find(']]]', rc_start)
-                                if rc_end != -1:
-                                    rc_str = output[rc_start:rc_end].strip()
-                                    if rc_str.isdigit() or (rc_str.startswith('-') and rc_str[1:].isdigit()):
-                                        return_code = int(rc_str)
-                                        # Remove marker from output
-                                        output = output[:output.rfind('[[[RETURNCODE:')].rstrip()
-                                    else:
-                                        return_code = self.get_returncode()
-                                else:
-                                    return_code = self.get_returncode()
-                            except Exception:
-                                return_code = self.get_returncode()
-                        else:
-                            try:
-                                return_code = self.get_returncode()
-                            except pexpect.TIMEOUT:
-                                return_code = 0
-                            except pexpect.EOF:
-                                return_code = 125
-                            except Exception:
-                                return_code = 0
-                        
-                        
-                        output_lines = output.split('\r\n')
-
-                        if len(output_lines) > 1:
-                            last_line = output_lines[-1]
-                            output_lines = output_lines[1:-1]
-                            ansi_idx = last_line.find('''\x1b[''')
-                            if ansi_idx != -1 and len(last_line[:ansi_idx].strip()) > 0:
-                                output_lines.append(last_line[:ansi_idx].strip())
-                        
-                        # Returncode already parsed above
-                        try:
-                            self.sandbox.commands[-1]["returncode"] = return_code
-                        except:
-                            self.sandbox.commands[-1]["returncode"] = 111
-                            self.sandbox.commands[-1]["error_msg"] = return_code
+                        if not (command.split()[0].strip() in safe_cmd and '>' not in command):
+                            self.sandbox.commit_container()
+                        dir, _ = self.execute('$pwd$', waiting_list, conflict_list)
+                        self.sandbox.commands.append({"command": command, "returncode": -2, "time": -1, "dir": dir})
+                        start_time = time.time()
+                        output, return_code, status = self.sandbox.run_in_shell(command, timeout=command_timeout)
+                        self.sandbox.commands[-1]["time"] = time.time() - start_time
+                        self.sandbox.commands[-1]["returncode"] = return_code
+                        if status == 'timeout':
+                            if match_runtest(command):
+                                open(os.path.join(self.sandbox.root_path, "output", self.sandbox.full_name, "TIMEOUT"), "a").close()
+                                sys.exit(123)
+                            return (f"Error: Command '{command}' timed out after {command_timeout} seconds "
+                                    f"and was interrupted. Partial output:\n{output}"), return_code
+                        output_lines = output.split('\n')
+                        if status != 'ok':
+                            output_lines.append('No exit status was recorded for this command; treating it as failed.')
 
                         if return_code != 0 and not (command == 'python /home/tools/runtest.py' and return_code == 5):
                             if command.strip().lower().startswith('conflict'):
@@ -568,40 +550,15 @@ Explanation: Clear all the items in the waiting list.'''
                     command = f"python /home/tools/code_edit.py -t '{edit_tmp_file}' -p '{project_path}'"
                 else:
                     command = f"python /home/tools/code_edit.py -t '{edit_tmp_file}' -p '{project_path}' -f '{file_path}' -s {start_line} -e {end_line}"
-                try:
-                    start_time = time.time()
-                    self.sandbox.commands.append({"command": command, "returncode": -2, "time": -1, "dir": '/'})
-                    # Execute command in persistent shell
-                    self.sandbox.shell.sendline(command)
-                    end_time = time.time()
-                    self.sandbox.commands[-1]["returncode"] = -1
-                    elasped_time = end_time - start_time
-                    self.sandbox.commands[-1]["time"] = elasped_time
-                    self.sandbox.shell.expect([r'root@.*:.*# '], timeout=timeout)
+                start_time = time.time()
+                self.sandbox.commands.append({"command": command, "returncode": -2, "time": -1, "dir": '/'})
+                output, return_code, status = self.sandbox.run_in_shell(command, timeout=timeout)
+                self.sandbox.commands[-1]["time"] = time.time() - start_time
+                self.sandbox.commands[-1]['returncode'] = return_code
+                if status == 'timeout':
+                    return 'Running Edit...\n' + f"Error: Edit timed out after {timeout} seconds." + '\n', return_code
+                return 'Running Edit...\n' + output, return_code
 
-                    
-                    output = self.sandbox.shell.before.decode('utf-8').strip()
-                
-                    
-                    output_lines = output.split('\r\n')
-                    if len(output_lines) > 1:
-                        output_lines = output_lines[1:-1]
-
-                    result_message = f'Running Edit...\n' + '\n'.join(output_lines)
-                    try:
-                        return_code = self.get_returncode()
-                    except pexpect.TIMEOUT:
-                        return_code = 0
-                    except pexpect.EOF:
-                        return_code = 125
-                    except Exception:
-                        return_code = 0
-                    self.sandbox.commands[-1]['returncode'] = return_code
-                    return result_message, return_code
-
-                except pexpect.TIMEOUT:
-                    return 'Running Edit...\n' + f"Error: Edit timed out after {timeout} seconds." + '\n', 1
-                
             def close(self):
                 if self.sandbox.shell:
                     self.sandbox.shell.sendline('exit')
