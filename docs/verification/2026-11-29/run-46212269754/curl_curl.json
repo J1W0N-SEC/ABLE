@@ -1,0 +1,249 @@
+{
+  "repo": "curl/curl",
+  "sha": "c2d973627bab12abc5486a3f37ce40ed16da0641",
+  "checks": {
+    "checkout at the pre-selected commit": {
+      "ok": true,
+      "detail": "c2d973627bab12abc5486a3f37ce40ed16da0641"
+    },
+    "first container: not privileged": {
+      "ok": true,
+      "detail": false
+    },
+    "first container: no-new-privileges": {
+      "ok": true,
+      "detail": [
+        "no-new-privileges:true"
+      ]
+    },
+    "first container: NET_RAW dropped, nothing added": {
+      "ok": true,
+      "detail": {
+        "drop": [
+          "NET_RAW"
+        ],
+        "add": null
+      }
+    },
+    "first container: pids limit": {
+      "ok": true,
+      "detail": 4096
+    },
+    "first container: memory limit set": {
+      "ok": true,
+      "detail": 6442450944
+    },
+    "first container: CPU quota set, no cpuset pin": {
+      "ok": true,
+      "detail": {
+        "nano_cpus": 2000000000,
+        "cpuset": ""
+      }
+    },
+    "first container: only the patch directory is mounted, read-only": {
+      "ok": true,
+      "detail": [
+        [
+          "/tmp/able-patch-m624a4g_",
+          "/tmp/able-patch-m624a4g_",
+          false
+        ]
+      ]
+    },
+    "first container: Docker socket not mounted": {
+      "ok": true,
+      "detail": [
+        [
+          "/tmp/able-patch-m624a4g_",
+          "/tmp/able-patch-m624a4g_",
+          false
+        ]
+      ]
+    },
+    "runs as root inside the container (expected)": {
+      "ok": true,
+      "detail": ""
+    },
+    "patch mount is not writable from the container": {
+      "ok": true,
+      "detail": "touch: cannot touch '/tmp/able-patch-m624a4g_/probe': Read-only file system\nrc=1"
+    },
+    "code_edit.py applies a diff block in the container": {
+      "ok": true,
+      "detail": 0
+    },
+    "agent shell reports exit codes (0 and 1)": {
+      "ok": true,
+      "detail": [
+        0,
+        1
+      ]
+    },
+    "agent shell: 20 repeated commands report their own status": {
+      "ok": true,
+      "detail": [
+        0,
+        1,
+        2,
+        0,
+        1,
+        2,
+        0,
+        1,
+        2,
+        0,
+        1,
+        2,
+        0,
+        1,
+        2,
+        0,
+        1,
+        2,
+        0,
+        1
+      ]
+    },
+    "agent shell: prompt-like output does not hide a failure": {
+      "ok": true,
+      "detail": 3
+    },
+    "agent shell: timeout is a failure and the shell recovers": {
+      "ok": true,
+      "detail": [
+        124,
+        "timeout",
+        4
+      ]
+    },
+    "agent edit: a failing edit is not reported as success": {
+      "ok": true,
+      "detail": 1
+    },
+    "rollback restarts from the committed image": {
+      "ok": true,
+      "detail": true
+    },
+    "rollback container: not privileged": {
+      "ok": true,
+      "detail": false
+    },
+    "rollback container: no-new-privileges": {
+      "ok": true,
+      "detail": [
+        "no-new-privileges:true"
+      ]
+    },
+    "rollback container: NET_RAW dropped, nothing added": {
+      "ok": true,
+      "detail": {
+        "drop": [
+          "NET_RAW"
+        ],
+        "add": null
+      }
+    },
+    "rollback container: pids limit": {
+      "ok": true,
+      "detail": 4096
+    },
+    "rollback container: memory limit set": {
+      "ok": true,
+      "detail": 6442450944
+    },
+    "rollback container: CPU quota set, no cpuset pin": {
+      "ok": true,
+      "detail": {
+        "nano_cpus": 2000000000,
+        "cpuset": ""
+      }
+    },
+    "rollback container: only the patch directory is mounted, read-only": {
+      "ok": true,
+      "detail": [
+        [
+          "/tmp/able-patch-m624a4g_",
+          "/tmp/able-patch-m624a4g_",
+          false
+        ]
+      ]
+    },
+    "rollback container: Docker socket not mounted": {
+      "ok": true,
+      "detail": [
+        [
+          "/tmp/able-patch-m624a4g_",
+          "/tmp/able-patch-m624a4g_",
+          false
+        ]
+      ]
+    },
+    "rollback container still has the repository": {
+      "ok": true,
+      "detail": ""
+    },
+    "execute_simple: failure rolls back, statuses stay real afterwards": {
+      "ok": true,
+      "detail": [
+        false,
+        true,
+        true,
+        1
+      ]
+    },
+    "build commands succeed": {
+      "ok": true,
+      "detail": {
+        "name": "build 3",
+        "cmd": "cmake --build /repo/build -j\"$(nproc)\"",
+        "returncode": 0,
+        "seconds": 16
+      }
+    },
+    "runtest.py reports success": {
+      "ok": true,
+      "detail": 0
+    },
+    "no permission errors in any step output": {
+      "ok": true,
+      "detail": []
+    },
+    "committed images removed": {
+      "ok": true,
+      "detail": []
+    }
+  },
+  "steps": [
+    {
+      "name": "code_edit",
+      "cmd": "python /home/tools/code_edit.py -t /tmp/able-patch-m624a4g_/edit_probe.txt -p /tmp/able_probe",
+      "returncode": 0,
+      "seconds": 0
+    },
+    {
+      "name": "build 1",
+      "cmd": "apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libssl-dev libpsl-dev zlib1g-dev",
+      "returncode": 0,
+      "seconds": 8
+    },
+    {
+      "name": "build 2",
+      "cmd": "cmake -S /repo -B /repo/build -DCURL_USE_OPENSSL=ON",
+      "returncode": 0,
+      "seconds": 16
+    },
+    {
+      "name": "build 3",
+      "cmd": "cmake --build /repo/build -j\"$(nproc)\"",
+      "returncode": 0,
+      "seconds": 16
+    },
+    {
+      "name": "runtest",
+      "cmd": "python /home/tools/runtest.py",
+      "returncode": 0,
+      "seconds": 1
+    }
+  ],
+  "permission_errors": []
+}
