@@ -1,0 +1,701 @@
+
+===== code_edit: python /home/tools/code_edit.py -t /tmp/able-patch-gv34chgs/edit_probe.txt -p /tmp/able_probe
+* Succeed Patch:
+--- a/a.c
++++ b/a.c
+@@ -1,4 +1,4 @@
+ int main(void) {
+-    int x = 1;
++    int x = 2;
+     return x;
+ }
+
+
+
+===== exit 0 after 0s
+
+===== build 1: apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libssl-dev libpsl-dev zlib1g-dev
+Hit:1 http://archive.ubuntu.com/ubuntu focal InRelease
+Get:2 http://archive.ubuntu.com/ubuntu focal-updates InRelease [128 kB]
+Get:3 http://archive.ubuntu.com/ubuntu focal-backports InRelease [128 kB]
+Get:4 http://security.ubuntu.com/ubuntu focal-security InRelease [128 kB]
+Fetched 383 kB in 1s (537 kB/s)
+Reading package lists...
+Reading package lists...
+Building dependency tree...
+Reading state information...
+libssl-dev is already the newest version (1.1.1f-1ubuntu2.24).
+The following packages were automatically installed and are no longer required:
+  autotools-dev libsigsegv2 m4
+Use 'apt autoremove' to remove them.
+The following NEW packages will be installed:
+  libpsl-dev zlib1g-dev
+0 upgraded, 2 newly installed, 0 to remove and 0 not upgraded.
+Need to get 227 kB of archives.
+After this operation, 844 kB of additional disk space will be used.
+Get:1 http://archive.ubuntu.com/ubuntu focal/main amd64 libpsl-dev amd64 0.21.0-1ubuntu1 [71.0 kB]
+Get:2 http://archive.ubuntu.com/ubuntu focal-updates/main amd64 zlib1g-dev amd64 1:1.2.11.dfsg-2ubuntu1.5 [155 kB]
+debconf: delaying package configuration, since apt-utils is not installed
+Fetched 227 kB in 0s (745 kB/s)
+Selecting previously unselected package libpsl-dev:amd64.
+(Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 17483 files and directories currently installed.)
+Preparing to unpack .../libpsl-dev_0.21.0-1ubuntu1_amd64.deb ...
+Unpacking libpsl-dev:amd64 (0.21.0-1ubuntu1) ...
+Selecting previously unselected package zlib1g-dev:amd64.
+Preparing to unpack .../zlib1g-dev_1%3a1.2.11.dfsg-2ubuntu1.5_amd64.deb ...
+Unpacking zlib1g-dev:amd64 (1:1.2.11.dfsg-2ubuntu1.5) ...
+Setting up libpsl-dev:amd64 (0.21.0-1ubuntu1) ...
+Setting up zlib1g-dev:amd64 (1:1.2.11.dfsg-2ubuntu1.5) ...
+
+===== exit 0 after 3s
+
+===== build 2: cmake -S /repo -B /repo/build -DCURL_USE_OPENSSL=ON
+-- Using CMake version 3.29.2
+-- The C compiler identification is Clang 22.0.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/local/bin/clang - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- curl version=[8.6.0-DEV]
+-- Picky compiler options: -Wextra -Wall -pedantic -Wbad-function-cast -Wconversion -Winline -Wmissing-declarations -Wmissing-prototypes -Wnested-externs -Wno-long-long -Wno-multichar -Wpointer-arith -Wshadow -Wsign-compare -Wundef -Wunused -Wwrite-strings -Waddress -Wattributes -Wcast-align -Wdeclaration-after-statement -Wdiv-by-zero -Wempty-body -Wendif-labels -Wfloat-equal -Wformat-security -Wignored-qualifiers -Wmissing-field-initializers -Wmissing-noreturn -Wno-format-nonliteral -Wno-system-headers -Wold-style-definition -Wredundant-decls -Wsign-conversion -Wno-error=sign-conversion -Wstrict-prototypes -Wtype-limits -Wunreachable-code -Wunused-parameter -Wvla -Wshift-sign-overflow -Wshorten-64-to-32 -Wlanguage-extension-token -Wformat=2 -Wdouble-promotion -Wenum-conversion -Wpragmas -Wunused-const-variable -Wunreachable-code-break -Wheader-guard -Wsometimes-uninitialized -Wcomma -Wmissing-variable-declarations -Wassign-enum -Wextra-semi-stmt -Wimplicit-fallthrough
+-- Performing Test HAVE_SOCKADDR_IN6_SIN6_ADDR
+-- Performing Test HAVE_SOCKADDR_IN6_SIN6_ADDR - Success
+-- Performing Test HAVE_SOCKADDR_IN6_SIN6_SCOPE_ID
+-- Performing Test HAVE_SOCKADDR_IN6_SIN6_SCOPE_ID - Success
+-- Found Perl: /usr/bin/perl (found version "5.30.0")
+CMake Warning at CMake/Macros.cmake:96 (message):
+  Found no *nroff program
+Call Stack (most recent call first):
+  CMakeLists.txt:315 (curl_nroff_check)
+
+
+CMake Warning at CMakeLists.txt:321 (message):
+  Perl not found, or nroff not useful.  Will not build manuals.
+
+
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Failed
+-- Looking for pthread_create in pthreads
+-- Looking for pthread_create in pthreads - not found
+-- Looking for pthread_create in pthread
+-- Looking for pthread_create in pthread - found
+-- Found Threads: TRUE
+-- Looking for connect in socket
+-- Looking for connect in socket - not found
+-- Looking for gethostname
+-- Looking for gethostname - found
+-- Found OpenSSL: /usr/lib/x86_64-linux-gnu/libcrypto.so (found version "1.1.1f")
+-- Looking for OPENSSL_IS_BORINGSSL
+-- Looking for OPENSSL_IS_BORINGSSL - not found
+-- Looking for OPENSSL_IS_AWSLC
+-- Looking for OPENSSL_IS_AWSLC - not found
+-- Found ZLIB: /usr/lib/x86_64-linux-gnu/libz.so (found version "1.2.11")
+-- Looking for SSL_set0_wbio
+-- Looking for SSL_set0_wbio - found
+-- Looking for SSL_CTX_set_srp_username
+-- Looking for SSL_CTX_set_srp_username - found
+-- Looking for ldap_init in ldap
+-- Looking for ldap_init in ldap - not found
+-- Looking for ber_init in lber
+-- Looking for ber_init in lber - not found
+-- Looking for include file ldap.h
+-- Looking for include file ldap.h - not found
+-- Looking for include file lber.h
+-- Looking for include file lber.h - not found
+-- LDAP_H not found CURL_DISABLE_LDAP set ON
+-- LDAP needs to be enabled to support LDAPS
+-- Looking for idn2_lookup_ul in idn2
+-- Looking for idn2_lookup_ul in idn2 - not found
+-- Found LibPSL: /usr/lib/x86_64-linux-gnu/libpsl.so (found version "0.21.0")
+-- Could NOT find LibSSH2 (missing: LIBSSH2_LIBRARY LIBSSH2_INCLUDE_DIR) 
+-- Performing Test USE_UNIX_SOCKETS
+-- Performing Test USE_UNIX_SOCKETS - Success
+-- Found CA bundle: /etc/ssl/certs/ca-certificates.crt
+-- Looking for include file sys/filio.h
+-- Looking for include file sys/filio.h - not found
+-- Looking for include file sys/wait.h
+-- Looking for include file sys/wait.h - found
+-- Looking for include files sys/wait.h, sys/ioctl.h
+-- Looking for include files sys/wait.h, sys/ioctl.h - found
+-- Looking for 3 include files sys/wait.h, ..., sys/param.h
+-- Looking for 3 include files sys/wait.h, ..., sys/param.h - found
+-- Looking for 4 include files sys/wait.h, ..., sys/poll.h
+-- Looking for 4 include files sys/wait.h, ..., sys/poll.h - found
+-- Looking for 5 include files sys/wait.h, ..., sys/resource.h
+-- Looking for 5 include files sys/wait.h, ..., sys/resource.h - found
+-- Looking for 6 include files sys/wait.h, ..., sys/select.h
+-- Looking for 6 include files sys/wait.h, ..., sys/select.h - found
+-- Looking for 7 include files sys/wait.h, ..., sys/socket.h
+-- Looking for 7 include files sys/wait.h, ..., sys/socket.h - found
+-- Looking for 8 include files sys/wait.h, ..., sys/sockio.h
+-- Looking for 8 include files sys/wait.h, ..., sys/sockio.h - not found
+-- Looking for 8 include files sys/wait.h, ..., sys/stat.h
+-- Looking for 8 include files sys/wait.h, ..., sys/stat.h - found
+-- Looking for 9 include files sys/wait.h, ..., sys/time.h
+-- Looking for 9 include files sys/wait.h, ..., sys/time.h - found
+-- Looking for 10 include files sys/wait.h, ..., sys/types.h
+-- Looking for 10 include files sys/wait.h, ..., sys/types.h - found
+-- Looking for 11 include files sys/wait.h, ..., sys/un.h
+-- Looking for 11 include files sys/wait.h, ..., sys/un.h - found
+-- Looking for 12 include files sys/wait.h, ..., sys/utime.h
+-- Looking for 12 include files sys/wait.h, ..., sys/utime.h - not found
+-- Looking for 12 include files sys/wait.h, ..., sys/xattr.h
+-- Looking for 12 include files sys/wait.h, ..., sys/xattr.h - found
+-- Looking for 13 include files sys/wait.h, ..., arpa/inet.h
+-- Looking for 13 include files sys/wait.h, ..., arpa/inet.h - found
+-- Looking for 14 include files sys/wait.h, ..., fcntl.h
+-- Looking for 14 include files sys/wait.h, ..., fcntl.h - found
+-- Looking for 15 include files sys/wait.h, ..., ifaddrs.h
+-- Looking for 15 include files sys/wait.h, ..., ifaddrs.h - found
+-- Looking for 16 include files sys/wait.h, ..., io.h
+-- Looking for 16 include files sys/wait.h, ..., io.h - not found
+-- Looking for 16 include files sys/wait.h, ..., libgen.h
+-- Looking for 16 include files sys/wait.h, ..., libgen.h - found
+-- Looking for 17 include files sys/wait.h, ..., locale.h
+-- Looking for 17 include files sys/wait.h, ..., locale.h - found
+-- Looking for 18 include files sys/wait.h, ..., net/if.h
+-- Looking for 18 include files sys/wait.h, ..., net/if.h - found
+-- Looking for 19 include files sys/wait.h, ..., netdb.h
+-- Looking for 19 include files sys/wait.h, ..., netdb.h - found
+-- Looking for 20 include files sys/wait.h, ..., netinet/in.h
+-- Looking for 20 include files sys/wait.h, ..., netinet/in.h - found
+-- Looking for 21 include files sys/wait.h, ..., netinet/tcp.h
+-- Looking for 21 include files sys/wait.h, ..., netinet/tcp.h - found
+-- Looking for 22 include files sys/wait.h, ..., netinet/udp.h
+-- Looking for 22 include files sys/wait.h, ..., netinet/udp.h - found
+-- Looking for linux/tcp.h
+-- Looking for linux/tcp.h - found
+-- Looking for 23 include files sys/wait.h, ..., poll.h
+-- Looking for 23 include files sys/wait.h, ..., poll.h - found
+-- Looking for 24 include files sys/wait.h, ..., pwd.h
+-- Looking for 24 include files sys/wait.h, ..., pwd.h - found
+-- Looking for 25 include files sys/wait.h, ..., stdatomic.h
+-- Looking for 25 include files sys/wait.h, ..., stdatomic.h - found
+-- Looking for 26 include files sys/wait.h, ..., stdbool.h
+-- Looking for 26 include files sys/wait.h, ..., stdbool.h - found
+-- Looking for 27 include files sys/wait.h, ..., strings.h
+-- Looking for 27 include files sys/wait.h, ..., strings.h - found
+-- Looking for 28 include files sys/wait.h, ..., stropts.h
+-- Looking for 28 include files sys/wait.h, ..., stropts.h - not found
+-- Looking for 28 include files sys/wait.h, ..., termio.h
+-- Looking for 28 include files sys/wait.h, ..., termio.h - found
+-- Looking for 29 include files sys/wait.h, ..., termios.h
+-- Looking for 29 include files sys/wait.h, ..., termios.h - found
+-- Looking for 30 include files sys/wait.h, ..., unistd.h
+-- Looking for 30 include files sys/wait.h, ..., unistd.h - found
+-- Looking for 31 include files sys/wait.h, ..., utime.h
+-- Looking for 31 include files sys/wait.h, ..., utime.h - found
+-- Looking for stdint.h
+-- Looking for stdint.h - found
+-- Looking for stddef.h
+-- Looking for stddef.h - found
+-- Check size of size_t
+-- Check size of size_t - done
+-- Check size of ssize_t
+-- Check size of ssize_t - done
+-- Check size of long long
+-- Check size of long long - done
+-- Check size of long
+-- Check size of long - done
+-- Check size of int
+-- Check size of int - done
+-- Check size of __int64
+-- Check size of __int64 - failed
+-- Check size of time_t
+-- Check size of time_t - done
+-- Check size of suseconds_t
+-- Check size of suseconds_t - done
+-- Looking for fnmatch
+-- Looking for fnmatch - found
+-- Looking for basename
+-- Looking for basename - found
+-- Looking for socket
+-- Looking for socket - found
+-- Looking for sched_yield
+-- Looking for sched_yield - found
+-- Looking for socketpair
+-- Looking for socketpair - found
+-- Looking for recv
+-- Looking for recv - found
+-- Looking for send
+-- Looking for send - found
+-- Looking for sendmsg
+-- Looking for sendmsg - found
+-- Looking for select
+-- Looking for select - found
+-- Looking for strdup
+-- Looking for strdup - found
+-- Looking for strtok_r
+-- Looking for strtok_r - found
+-- Looking for strcasecmp
+-- Looking for strcasecmp - found
+-- Looking for stricmp
+-- Looking for stricmp - not found
+-- Looking for strcmpi
+-- Looking for strcmpi - not found
+-- Looking for memrchr
+-- Looking for memrchr - not found
+-- Looking for alarm
+-- Looking for alarm - found
+-- Looking for arc4random
+-- Looking for arc4random - not found
+-- Looking for fcntl
+-- Looking for fcntl - found
+-- Looking for getppid
+-- Looking for getppid - found
+-- Looking for utimes
+-- Looking for utimes - found
+-- Looking for gettimeofday
+-- Looking for gettimeofday - found
+-- Looking for closesocket
+-- Looking for closesocket - not found
+-- Looking for sigsetjmp
+-- Looking for sigsetjmp - found
+-- Looking for getpass_r
+-- Looking for getpass_r - not found
+-- Looking for getpwuid
+-- Looking for getpwuid - found
+-- Looking for getpwuid_r
+-- Looking for getpwuid_r - found
+-- Looking for geteuid
+-- Looking for geteuid - found
+-- Looking for utime
+-- Looking for utime - found
+-- Looking for gmtime_r
+-- Looking for gmtime_r - found
+-- Looking for gethostbyname_r
+-- Looking for gethostbyname_r - found
+-- Looking for signal
+-- Looking for signal - found
+-- Looking for strtoll
+-- Looking for strtoll - found
+-- Looking for strerror_r
+-- Looking for strerror_r - found
+-- Looking for sigaction
+-- Looking for sigaction - found
+-- Looking for siginterrupt
+-- Looking for siginterrupt - found
+-- Looking for getaddrinfo
+-- Looking for getaddrinfo - found
+-- Looking for getifaddrs
+-- Looking for getifaddrs - found
+-- Looking for freeaddrinfo
+-- Looking for freeaddrinfo - found
+-- Looking for pipe
+-- Looking for pipe - found
+-- Looking for ftruncate
+-- Looking for ftruncate - found
+-- Looking for fseeko
+-- Looking for fseeko - found
+-- Looking for _fseeki64
+-- Looking for _fseeki64 - not found
+-- Looking for getpeername
+-- Looking for getpeername - found
+-- Looking for getsockname
+-- Looking for getsockname - found
+-- Looking for if_nametoindex
+-- Looking for if_nametoindex - found
+-- Looking for getrlimit
+-- Looking for getrlimit - found
+-- Looking for setlocale
+-- Looking for setlocale - found
+-- Looking for setmode
+-- Looking for setmode - not found
+-- Looking for setrlimit
+-- Looking for setrlimit - found
+-- Looking for snprintf
+-- Looking for snprintf - found
+-- Looking for mach_absolute_time
+-- Looking for mach_absolute_time - not found
+-- Looking for inet_ntop
+-- Looking for inet_ntop - found
+-- Looking for inet_pton
+-- Looking for inet_pton - found
+-- Looking for fsetxattr
+-- Looking for fsetxattr - found
+-- Performing Test HAVE_FSETXATTR_5
+-- Performing Test HAVE_FSETXATTR_5 - Success
+-- Performing Test HAVE_FSETXATTR_6
+-- Performing Test HAVE_FSETXATTR_6 - Failed
+-- Check size of sa_family_t
+-- Check size of sa_family_t - done
+-- Performing Test HAVE_FCNTL_O_NONBLOCK
+-- Performing Test HAVE_FCNTL_O_NONBLOCK - Success
+-- Performing Test HAVE_IOCTLSOCKET
+-- Performing Test HAVE_IOCTLSOCKET - Failed
+-- Performing Test HAVE_IOCTLSOCKET_CAMEL
+-- Performing Test HAVE_IOCTLSOCKET_CAMEL - Failed
+-- Performing Test HAVE_IOCTLSOCKET_CAMEL_FIONBIO
+-- Performing Test HAVE_IOCTLSOCKET_CAMEL_FIONBIO - Failed
+-- Performing Test HAVE_IOCTLSOCKET_FIONBIO
+-- Performing Test HAVE_IOCTLSOCKET_FIONBIO - Failed
+-- Performing Test HAVE_IOCTL_FIONBIO
+-- Performing Test HAVE_IOCTL_FIONBIO - Success
+-- Performing Test HAVE_IOCTL_SIOCGIFADDR
+-- Performing Test HAVE_IOCTL_SIOCGIFADDR - Success
+-- Performing Test HAVE_SETSOCKOPT_SO_NONBLOCK
+-- Performing Test HAVE_SETSOCKOPT_SO_NONBLOCK - Failed
+-- Performing Test HAVE_O_NONBLOCK
+-- Performing Test HAVE_O_NONBLOCK - Failed
+-- Performing Test HAVE_GETHOSTBYNAME_R_3
+-- Performing Test HAVE_GETHOSTBYNAME_R_3 - Failed
+-- Performing Test HAVE_GETHOSTBYNAME_R_5
+-- Performing Test HAVE_GETHOSTBYNAME_R_5 - Failed
+-- Performing Test HAVE_GETHOSTBYNAME_R_6
+-- Performing Test HAVE_GETHOSTBYNAME_R_6 - Success
+-- Performing Test HAVE_GETHOSTBYNAME_R_3_REENTRANT
+-- Performing Test HAVE_GETHOSTBYNAME_R_3_REENTRANT - Failed
+-- Performing Test HAVE_GETHOSTBYNAME_R_5_REENTRANT
+-- Performing Test HAVE_GETHOSTBYNAME_R_5_REENTRANT - Failed
+-- Performing Test HAVE_GETHOSTBYNAME_R_6_REENTRANT
+-- Performing Test HAVE_GETHOSTBYNAME_R_6_REENTRANT - Success
+-- Performing Test HAVE_IN_ADDR_T
+-- Performing Test HAVE_IN_ADDR_T - Success
+-- Performing Test HAVE_BOOL_T
+-- Performing Test HAVE_BOOL_T - Success
+-- Performing Test STDC_HEADERS
+-- Performing Test STDC_HEADERS - Success
+-- Performing Test HAVE_FILE_OFFSET_BITS
+-- Performing Test HAVE_FILE_OFFSET_BITS - Success
+-- Performing Test HAVE_ATOMIC
+-- Performing Test HAVE_ATOMIC - Success
+-- Check size of off_t
+-- Check size of off_t - done
+-- Check size of curl_off_t
+-- Check size of curl_off_t - done
+-- Check size of curl_socket_t
+-- Check size of curl_socket_t - done
+-- Performing Test HAVE_WRITABLE_ARGV
+-- Performing Test HAVE_WRITABLE_ARGV - Success
+-- Performing Test HAVE_GLIBC_STRERROR_R
+-- Performing Test HAVE_GLIBC_STRERROR_R - Failed
+-- Performing Test HAVE_POSIX_STRERROR_R
+-- Performing Test HAVE_POSIX_STRERROR_R - Success
+-- Performing Test HAVE_CLOCK_GETTIME_MONOTONIC
+-- Performing Test HAVE_CLOCK_GETTIME_MONOTONIC - Success
+-- Performing Test HAVE_BUILTIN_AVAILABLE
+-- Performing Test HAVE_BUILTIN_AVAILABLE - Success
+-- Check size of struct sockaddr_storage
+-- Check size of struct sockaddr_storage - done
+-- Performing Test HAVE_MSG_NOSIGNAL
+-- Performing Test HAVE_MSG_NOSIGNAL - Success
+-- Performing Test HAVE_STRUCT_TIMEVAL
+-- Performing Test HAVE_STRUCT_TIMEVAL - Success
+-- Performing Test HAVE_POLL_FINE
+-- Performing Test HAVE_POLL_FINE - Success
+-- Performing Test HAVE_H_ERRNO
+-- Performing Test HAVE_H_ERRNO - Success
+-- Performing Test HAVE_CLOCK_GETTIME_MONOTONIC_RAW
+-- Performing Test HAVE_CLOCK_GETTIME_MONOTONIC_RAW - Success
+-- Enabled features: SSL IPv6 UnixSockets libz AsynchDNS Largefile alt-svc HSTS NTLM TLS-SRP HTTPS-proxy threadsafe PSL
+-- Enabled protocols: DICT FILE FTP FTPS GOPHER GOPHERS HTTP HTTPS IMAP IMAPS IPFS IPNS MQTT POP3 POP3S RTSP SMB SMBS SMTP SMTPS TELNET TFTP
+-- Enabled SSL backends: OpenSSL
+-- Configuring done (11.3s)
+-- Generating done (0.5s)
+-- Build files have been written to: /repo/build
+
+===== exit 0 after 12s
+
+===== build 3: cmake --build /repo/build -j"$(nproc)"
+[  7%] Building C object lib/CMakeFiles/libcurl_shared.dir/amigaos.c.o
+[  7%] Building C object lib/CMakeFiles/libcurl_shared.dir/altsvc.c.o
+[  7%] Building C object lib/CMakeFiles/libcurl_shared.dir/asyn-ares.c.o
+[  7%] Building C object lib/CMakeFiles/libcurl_shared.dir/asyn-thread.c.o
+[  7%] Building C object lib/CMakeFiles/libcurl_shared.dir/base64.c.o
+[  7%] Building C object lib/CMakeFiles/libcurl_shared.dir/bufq.c.o
+[  7%] Building C object lib/CMakeFiles/libcurl_shared.dir/bufref.c.o
+[  7%] Building C object lib/CMakeFiles/libcurl_shared.dir/c-hyper.c.o
+[  7%] Building C object lib/CMakeFiles/libcurl_shared.dir/cf-h1-proxy.c.o
+[  7%] Building C object lib/CMakeFiles/libcurl_shared.dir/cf-h2-proxy.c.o
+[  7%] Building C object lib/CMakeFiles/libcurl_shared.dir/cf-haproxy.c.o
+[  7%] Building C object lib/CMakeFiles/libcurl_shared.dir/cf-https-connect.c.o
+[  7%] Building C object lib/CMakeFiles/libcurl_shared.dir/cf-socket.c.o
+[  7%] Building C object lib/CMakeFiles/libcurl_shared.dir/cfilters.c.o
+[  7%] Building C object lib/CMakeFiles/libcurl_shared.dir/conncache.c.o
+[  7%] Building C object lib/CMakeFiles/libcurl_shared.dir/connect.c.o
+[ 14%] Building C object lib/CMakeFiles/libcurl_shared.dir/content_encoding.c.o
+[ 14%] Building C object lib/CMakeFiles/libcurl_shared.dir/cookie.c.o
+[ 14%] Building C object lib/CMakeFiles/libcurl_shared.dir/curl_addrinfo.c.o
+[ 14%] Building C object lib/CMakeFiles/libcurl_shared.dir/curl_des.c.o
+[ 14%] Building C object lib/CMakeFiles/libcurl_shared.dir/curl_endian.c.o
+[ 14%] Building C object lib/CMakeFiles/libcurl_shared.dir/curl_fnmatch.c.o
+[ 14%] Building C object lib/CMakeFiles/libcurl_shared.dir/curl_get_line.c.o
+[ 14%] Building C object lib/CMakeFiles/libcurl_shared.dir/curl_gethostname.c.o
+[ 14%] Building C object lib/CMakeFiles/libcurl_shared.dir/curl_gssapi.c.o
+[ 14%] Building C object lib/CMakeFiles/libcurl_shared.dir/curl_memrchr.c.o
+[ 14%] Building C object lib/CMakeFiles/libcurl_shared.dir/curl_multibyte.c.o
+[ 14%] Building C object lib/CMakeFiles/libcurl_shared.dir/curl_ntlm_core.c.o
+[ 14%] Building C object lib/CMakeFiles/libcurl_shared.dir/curl_ntlm_wb.c.o
+[ 14%] Building C object lib/CMakeFiles/libcurl_shared.dir/curl_path.c.o
+[ 14%] Building C object lib/CMakeFiles/libcurl_shared.dir/curl_range.c.o
+[ 14%] Building C object lib/CMakeFiles/libcurl_shared.dir/curl_rtmp.c.o
+[ 21%] Building C object lib/CMakeFiles/libcurl_shared.dir/curl_sasl.c.o
+[ 21%] Building C object lib/CMakeFiles/libcurl_shared.dir/curl_sspi.c.o
+[ 21%] Building C object lib/CMakeFiles/libcurl_shared.dir/curl_threads.c.o
+[ 21%] Building C object lib/CMakeFiles/libcurl_shared.dir/curl_trc.c.o
+[ 21%] Building C object lib/CMakeFiles/libcurl_shared.dir/dict.c.o
+[ 21%] Building C object lib/CMakeFiles/libcurl_shared.dir/doh.c.o
+[ 21%] Building C object lib/CMakeFiles/libcurl_shared.dir/dynbuf.c.o
+[ 21%] Building C object lib/CMakeFiles/libcurl_shared.dir/dynhds.c.o
+[ 21%] Building C object lib/CMakeFiles/libcurl_shared.dir/easy.c.o
+[ 21%] Building C object lib/CMakeFiles/libcurl_shared.dir/easygetopt.c.o
+[ 21%] Building C object lib/CMakeFiles/libcurl_shared.dir/easyoptions.c.o
+[ 21%] Building C object lib/CMakeFiles/libcurl_shared.dir/escape.c.o
+[ 21%] Building C object lib/CMakeFiles/libcurl_shared.dir/file.c.o
+[ 21%] Building C object lib/CMakeFiles/libcurl_shared.dir/fileinfo.c.o
+[ 21%] Building C object lib/CMakeFiles/libcurl_shared.dir/fopen.c.o
+[ 21%] Building C object lib/CMakeFiles/libcurl_shared.dir/formdata.c.o
+[ 28%] Building C object lib/CMakeFiles/libcurl_shared.dir/ftp.c.o
+[ 28%] Building C object lib/CMakeFiles/libcurl_shared.dir/ftplistparser.c.o
+[ 28%] Building C object lib/CMakeFiles/libcurl_shared.dir/getenv.c.o
+[ 28%] Building C object lib/CMakeFiles/libcurl_shared.dir/getinfo.c.o
+[ 28%] Building C object lib/CMakeFiles/libcurl_shared.dir/gopher.c.o
+[ 28%] Building C object lib/CMakeFiles/libcurl_shared.dir/hash.c.o
+[ 28%] Building C object lib/CMakeFiles/libcurl_shared.dir/headers.c.o
+[ 28%] Building C object lib/CMakeFiles/libcurl_shared.dir/hmac.c.o
+[ 28%] Building C object lib/CMakeFiles/libcurl_shared.dir/hostasyn.c.o
+[ 28%] Building C object lib/CMakeFiles/libcurl_shared.dir/hostip.c.o
+[ 28%] Building C object lib/CMakeFiles/libcurl_shared.dir/hostip4.c.o
+[ 28%] Building C object lib/CMakeFiles/libcurl_shared.dir/hostip6.c.o
+[ 28%] Building C object lib/CMakeFiles/libcurl_shared.dir/hostsyn.c.o
+[ 28%] Building C object lib/CMakeFiles/libcurl_shared.dir/hsts.c.o
+[ 28%] Building C object lib/CMakeFiles/libcurl_shared.dir/http.c.o
+[ 28%] Building C object lib/CMakeFiles/libcurl_shared.dir/http1.c.o
+[ 35%] Building C object lib/CMakeFiles/libcurl_shared.dir/http2.c.o
+[ 35%] Building C object lib/CMakeFiles/libcurl_shared.dir/http_aws_sigv4.c.o
+[ 35%] Building C object lib/CMakeFiles/libcurl_shared.dir/http_chunks.c.o
+[ 35%] Building C object lib/CMakeFiles/libcurl_shared.dir/http_digest.c.o
+[ 35%] Building C object lib/CMakeFiles/libcurl_shared.dir/http_negotiate.c.o
+[ 35%] Building C object lib/CMakeFiles/libcurl_shared.dir/http_ntlm.c.o
+[ 35%] Building C object lib/CMakeFiles/libcurl_shared.dir/http_proxy.c.o
+[ 35%] Building C object lib/CMakeFiles/libcurl_shared.dir/idn.c.o
+[ 35%] Building C object lib/CMakeFiles/libcurl_shared.dir/if2ip.c.o
+[ 35%] Building C object lib/CMakeFiles/libcurl_shared.dir/imap.c.o
+[ 35%] Building C object lib/CMakeFiles/libcurl_shared.dir/inet_ntop.c.o
+[ 35%] Building C object lib/CMakeFiles/libcurl_shared.dir/inet_pton.c.o
+[ 35%] Building C object lib/CMakeFiles/libcurl_shared.dir/krb5.c.o
+[ 35%] Building C object lib/CMakeFiles/libcurl_shared.dir/ldap.c.o
+[ 35%] Building C object lib/CMakeFiles/libcurl_shared.dir/llist.c.o
+[ 35%] Building C object lib/CMakeFiles/libcurl_shared.dir/macos.c.o
+[ 42%] Building C object lib/CMakeFiles/libcurl_shared.dir/md4.c.o
+[ 42%] Building C object lib/CMakeFiles/libcurl_shared.dir/md5.c.o
+[ 42%] Building C object lib/CMakeFiles/libcurl_shared.dir/memdebug.c.o
+[ 42%] Building C object lib/CMakeFiles/libcurl_shared.dir/mime.c.o
+[ 42%] Building C object lib/CMakeFiles/libcurl_shared.dir/mprintf.c.o
+[ 42%] Building C object lib/CMakeFiles/libcurl_shared.dir/mqtt.c.o
+[ 42%] Building C object lib/CMakeFiles/libcurl_shared.dir/multi.c.o
+[ 42%] Building C object lib/CMakeFiles/libcurl_shared.dir/netrc.c.o
+[ 42%] Building C object lib/CMakeFiles/libcurl_shared.dir/nonblock.c.o
+[ 42%] Building C object lib/CMakeFiles/libcurl_shared.dir/noproxy.c.o
+[ 42%] Building C object lib/CMakeFiles/libcurl_shared.dir/openldap.c.o
+[ 42%] Building C object lib/CMakeFiles/libcurl_shared.dir/parsedate.c.o
+[ 42%] Building C object lib/CMakeFiles/libcurl_shared.dir/pingpong.c.o
+[ 42%] Building C object lib/CMakeFiles/libcurl_shared.dir/pop3.c.o
+[ 42%] Building C object lib/CMakeFiles/libcurl_shared.dir/progress.c.o
+[ 42%] Building C object lib/CMakeFiles/libcurl_shared.dir/psl.c.o
+[ 50%] Building C object lib/CMakeFiles/libcurl_shared.dir/rand.c.o
+[ 50%] Building C object lib/CMakeFiles/libcurl_shared.dir/rename.c.o
+[ 50%] Building C object lib/CMakeFiles/libcurl_shared.dir/rtsp.c.o
+[ 50%] Building C object lib/CMakeFiles/libcurl_shared.dir/select.c.o
+[ 50%] Building C object lib/CMakeFiles/libcurl_shared.dir/sendf.c.o
+[ 50%] Building C object lib/CMakeFiles/libcurl_shared.dir/setopt.c.o
+[ 50%] Building C object lib/CMakeFiles/libcurl_shared.dir/sha256.c.o
+[ 50%] Building C object lib/CMakeFiles/libcurl_shared.dir/share.c.o
+[ 50%] Building C object lib/CMakeFiles/libcurl_shared.dir/slist.c.o
+[ 50%] Building C object lib/CMakeFiles/libcurl_shared.dir/smb.c.o
+[ 50%] Building C object lib/CMakeFiles/libcurl_shared.dir/smtp.c.o
+[ 50%] Building C object lib/CMakeFiles/libcurl_shared.dir/socketpair.c.o
+[ 50%] Building C object lib/CMakeFiles/libcurl_shared.dir/socks.c.o
+[ 50%] Building C object lib/CMakeFiles/libcurl_shared.dir/socks_gssapi.c.o
+[ 50%] Building C object lib/CMakeFiles/libcurl_shared.dir/socks_sspi.c.o
+[ 50%] Building C object lib/CMakeFiles/libcurl_shared.dir/speedcheck.c.o
+[ 57%] Building C object lib/CMakeFiles/libcurl_shared.dir/splay.c.o
+[ 57%] Building C object lib/CMakeFiles/libcurl_shared.dir/strcase.c.o
+[ 57%] Building C object lib/CMakeFiles/libcurl_shared.dir/strdup.c.o
+[ 57%] Building C object lib/CMakeFiles/libcurl_shared.dir/strerror.c.o
+[ 57%] Building C object lib/CMakeFiles/libcurl_shared.dir/strtok.c.o
+[ 57%] Building C object lib/CMakeFiles/libcurl_shared.dir/strtoofft.c.o
+[ 57%] Building C object lib/CMakeFiles/libcurl_shared.dir/system_win32.c.o
+[ 57%] Building C object lib/CMakeFiles/libcurl_shared.dir/telnet.c.o
+[ 57%] Building C object lib/CMakeFiles/libcurl_shared.dir/tftp.c.o
+[ 57%] Building C object lib/CMakeFiles/libcurl_shared.dir/timediff.c.o
+[ 57%] Building C object lib/CMakeFiles/libcurl_shared.dir/timeval.c.o
+[ 57%] Building C object lib/CMakeFiles/libcurl_shared.dir/transfer.c.o
+[ 57%] Building C object lib/CMakeFiles/libcurl_shared.dir/url.c.o
+[ 57%] Building C object lib/CMakeFiles/libcurl_shared.dir/urlapi.c.o
+[ 57%] Building C object lib/CMakeFiles/libcurl_shared.dir/version.c.o
+[ 57%] Building C object lib/CMakeFiles/libcurl_shared.dir/version_win32.c.o
+[ 64%] Building C object lib/CMakeFiles/libcurl_shared.dir/warnless.c.o
+[ 64%] Building C object lib/CMakeFiles/libcurl_shared.dir/ws.c.o
+[ 64%] Building C object lib/CMakeFiles/libcurl_shared.dir/vauth/cleartext.c.o
+[ 64%] Building C object lib/CMakeFiles/libcurl_shared.dir/vauth/cram.c.o
+[ 64%] Building C object lib/CMakeFiles/libcurl_shared.dir/vauth/digest.c.o
+[ 64%] Building C object lib/CMakeFiles/libcurl_shared.dir/vauth/digest_sspi.c.o
+[ 64%] Building C object lib/CMakeFiles/libcurl_shared.dir/vauth/gsasl.c.o
+[ 64%] Building C object lib/CMakeFiles/libcurl_shared.dir/vauth/krb5_gssapi.c.o
+[ 64%] Building C object lib/CMakeFiles/libcurl_shared.dir/vauth/krb5_sspi.c.o
+[ 64%] Building C object lib/CMakeFiles/libcurl_shared.dir/vauth/ntlm.c.o
+[ 64%] Building C object lib/CMakeFiles/libcurl_shared.dir/vauth/ntlm_sspi.c.o
+[ 64%] Building C object lib/CMakeFiles/libcurl_shared.dir/vauth/oauth2.c.o
+[ 64%] Building C object lib/CMakeFiles/libcurl_shared.dir/vauth/spnego_gssapi.c.o
+[ 64%] Building C object lib/CMakeFiles/libcurl_shared.dir/vauth/spnego_sspi.c.o
+[ 64%] Building C object lib/CMakeFiles/libcurl_shared.dir/vauth/vauth.c.o
+[ 64%] Building C object lib/CMakeFiles/libcurl_shared.dir/vtls/bearssl.c.o
+[ 71%] Building C object lib/CMakeFiles/libcurl_shared.dir/vtls/gtls.c.o
+[ 71%] Building C object lib/CMakeFiles/libcurl_shared.dir/vtls/hostcheck.c.o
+[ 71%] Building C object lib/CMakeFiles/libcurl_shared.dir/vtls/keylog.c.o
+[ 71%] Building C object lib/CMakeFiles/libcurl_shared.dir/vtls/mbedtls.c.o
+[ 71%] Building C object lib/CMakeFiles/libcurl_shared.dir/vtls/mbedtls_threadlock.c.o
+[ 71%] Building C object lib/CMakeFiles/libcurl_shared.dir/vtls/openssl.c.o
+[ 71%] Building C object lib/CMakeFiles/libcurl_shared.dir/vtls/rustls.c.o
+[ 71%] Building C object lib/CMakeFiles/libcurl_shared.dir/vtls/schannel.c.o
+[ 71%] Building C object lib/CMakeFiles/libcurl_shared.dir/vtls/schannel_verify.c.o
+[ 71%] Building C object lib/CMakeFiles/libcurl_shared.dir/vtls/sectransp.c.o
+[ 71%] Building C object lib/CMakeFiles/libcurl_shared.dir/vtls/vtls.c.o
+[ 71%] Building C object lib/CMakeFiles/libcurl_shared.dir/vtls/wolfssl.c.o
+[ 71%] Building C object lib/CMakeFiles/libcurl_shared.dir/vtls/x509asn1.c.o
+[ 71%] Building C object lib/CMakeFiles/libcurl_shared.dir/vquic/curl_msh3.c.o
+[ 71%] Building C object lib/CMakeFiles/libcurl_shared.dir/vquic/curl_ngtcp2.c.o
+[ 71%] Building C object lib/CMakeFiles/libcurl_shared.dir/vquic/curl_osslq.c.o
+[ 78%] Building C object lib/CMakeFiles/libcurl_shared.dir/vquic/curl_quiche.c.o
+[ 78%] Building C object lib/CMakeFiles/libcurl_shared.dir/vquic/vquic.c.o
+[ 78%] Building C object lib/CMakeFiles/libcurl_shared.dir/vquic/vquic-tls.c.o
+[ 78%] Building C object lib/CMakeFiles/libcurl_shared.dir/vssh/libssh.c.o
+[ 78%] Building C object lib/CMakeFiles/libcurl_shared.dir/vssh/libssh2.c.o
+[ 78%] Building C object lib/CMakeFiles/libcurl_shared.dir/vssh/wolfssh.c.o
+[ 78%] Linking C shared library libcurl.so
+[ 78%] Built target libcurl_shared
+[ 78%] Generating tool_hugehelp.c
+[ 78%] Building C object src/CMakeFiles/curl.dir/slist_wc.c.o
+[ 78%] Building C object src/CMakeFiles/curl.dir/tool_binmode.c.o
+[ 78%] Building C object src/CMakeFiles/curl.dir/tool_bname.c.o
+[ 78%] Building C object src/CMakeFiles/curl.dir/tool_cb_dbg.c.o
+[ 78%] Building C object src/CMakeFiles/curl.dir/tool_cb_hdr.c.o
+[ 78%] Building C object src/CMakeFiles/curl.dir/tool_cb_prg.c.o
+[ 78%] Building C object src/CMakeFiles/curl.dir/tool_cb_rea.c.o
+[ 78%] Building C object src/CMakeFiles/curl.dir/tool_cb_see.c.o
+[ 78%] Building C object src/CMakeFiles/curl.dir/tool_cb_wrt.c.o
+[ 78%] Building C object src/CMakeFiles/curl.dir/tool_cfgable.c.o
+[ 78%] Building C object src/CMakeFiles/curl.dir/tool_dirhie.c.o
+[ 85%] Building C object src/CMakeFiles/curl.dir/tool_doswin.c.o
+[ 85%] Building C object src/CMakeFiles/curl.dir/tool_easysrc.c.o
+[ 85%] Building C object src/CMakeFiles/curl.dir/tool_filetime.c.o
+[ 85%] Building C object src/CMakeFiles/curl.dir/tool_findfile.c.o
+[ 85%] Building C object src/CMakeFiles/curl.dir/tool_formparse.c.o
+[ 85%] Building C object src/CMakeFiles/curl.dir/tool_getparam.c.o
+[ 85%] Building C object src/CMakeFiles/curl.dir/tool_getpass.c.o
+[ 85%] Building C object src/CMakeFiles/curl.dir/tool_help.c.o
+[ 85%] Building C object src/CMakeFiles/curl.dir/tool_helpers.c.o
+[ 85%] Building C object src/CMakeFiles/curl.dir/tool_hugehelp.c.o
+[ 85%] Building C object src/CMakeFiles/curl.dir/tool_ipfs.c.o
+[ 85%] Building C object src/CMakeFiles/curl.dir/tool_libinfo.c.o
+[ 85%] Building C object src/CMakeFiles/curl.dir/tool_listhelp.c.o
+[ 85%] Building C object src/CMakeFiles/curl.dir/tool_main.c.o
+[ 85%] Building C object src/CMakeFiles/curl.dir/tool_msgs.c.o
+[ 85%] Building C object src/CMakeFiles/curl.dir/tool_operate.c.o
+[ 92%] Building C object src/CMakeFiles/curl.dir/tool_operhlp.c.o
+[ 92%] Building C object src/CMakeFiles/curl.dir/tool_paramhlp.c.o
+[ 92%] Building C object src/CMakeFiles/curl.dir/tool_parsecfg.c.o
+[ 92%] Building C object src/CMakeFiles/curl.dir/tool_progress.c.o
+[ 92%] Building C object src/CMakeFiles/curl.dir/tool_setopt.c.o
+[ 92%] Building C object src/CMakeFiles/curl.dir/tool_sleep.c.o
+[ 92%] Building C object src/CMakeFiles/curl.dir/tool_stderr.c.o
+[ 92%] Building C object src/CMakeFiles/curl.dir/tool_strdup.c.o
+[ 92%] Building C object src/CMakeFiles/curl.dir/tool_urlglob.c.o
+[ 92%] Building C object src/CMakeFiles/curl.dir/tool_util.c.o
+[ 92%] Building C object src/CMakeFiles/curl.dir/tool_vms.c.o
+[ 92%] Building C object src/CMakeFiles/curl.dir/tool_writeout.c.o
+[ 92%] Building C object src/CMakeFiles/curl.dir/tool_writeout_json.c.o
+[ 92%] Building C object src/CMakeFiles/curl.dir/tool_xattr.c.o
+[ 92%] Building C object src/CMakeFiles/curl.dir/var.c.o
+[ 92%] Building C object src/CMakeFiles/curl.dir/__/lib/base64.c.o
+[100%] Building C object src/CMakeFiles/curl.dir/__/lib/curl_multibyte.c.o
+[100%] Building C object src/CMakeFiles/curl.dir/__/lib/dynbuf.c.o
+[100%] Building C object src/CMakeFiles/curl.dir/__/lib/nonblock.c.o
+[100%] Building C object src/CMakeFiles/curl.dir/__/lib/strtoofft.c.o
+[100%] Building C object src/CMakeFiles/curl.dir/__/lib/timediff.c.o
+[100%] Building C object src/CMakeFiles/curl.dir/__/lib/warnless.c.o
+[100%] Building C object src/CMakeFiles/curl.dir/__/lib/version_win32.c.o
+[100%] Linking C executable curl
+[100%] Built target curl
+
+===== exit 0 after 9s
+
+===== runtest: python /home/tools/runtest.py
+======================================================================
+ABLE C/C++ Build Verification
+======================================================================
+
+🔍 Detected: CMake project
+
+🔍 Checking for build artifacts in /repo/build...
+  Found 216 Object files
+  Found 1 Shared libraries
+  Found 2 Versioned shared libraries
+  Found executable: /repo/build/CMakeFiles/CheckTypeSize/SIZEOF_TIME_T.bin
+  Found executable: /repo/build/CMakeFiles/CheckTypeSize/SIZEOF_SUSECONDS_T.bin
+  Found executable: /repo/build/CMakeFiles/CheckTypeSize/SIZEOF_LONG_LONG.bin
+  Found executable: /repo/build/CMakeFiles/CheckTypeSize/SIZEOF_CURL_SOCKET_T.bin
+  Found executable: /repo/build/CMakeFiles/CheckTypeSize/SIZEOF_CURL_OFF_T.bin
+  Found executable: /repo/build/CMakeFiles/CheckTypeSize/SIZEOF_LONG.bin
+  Found executable: /repo/build/CMakeFiles/CheckTypeSize/SIZEOF_SIZE_T.bin
+  Found executable: /repo/build/CMakeFiles/CheckTypeSize/SIZEOF_SA_FAMILY_T.bin
+  Found executable: /repo/build/CMakeFiles/CheckTypeSize/SIZEOF_OFF_T.bin
+  Found executable: /repo/build/CMakeFiles/CheckTypeSize/SIZEOF_INT.bin
+  Found executable: /repo/build/CMakeFiles/CheckTypeSize/SIZEOF_SSIZE_T.bin
+  Found executable: /repo/build/CMakeFiles/3.29.2/CMakeDetermineCompilerABI_C.bin
+  Found executable: /repo/build/CMakeFiles/3.29.2/CompilerIdC/a.out
+  Found executable: /repo/build/src/curl
+  Found executable: /repo/build/lib/libcurl.so.4
+  Found executable: /repo/build/lib/libcurl.so
+  Found executable: /repo/build/lib/libcurl.so.4.8.0
+
+✅ Build artifacts verified: 236 files found
+│  Sample artifacts:
+│    • ./src/CMakeFiles/curl.dir/tool_paramhlp.c.o
+│    • ./src/CMakeFiles/curl.dir/tool_easysrc.c.o
+│    • ./src/CMakeFiles/curl.dir/tool_cb_rea.c.o
+│    • ./src/CMakeFiles/curl.dir/tool_strdup.c.o
+│    • ./src/CMakeFiles/curl.dir/tool_operhlp.c.o
+│    • ./src/CMakeFiles/curl.dir/tool_dirhie.c.o
+│    • ./src/CMakeFiles/curl.dir/tool_findfile.c.o
+│    • ./src/CMakeFiles/curl.dir/tool_main.c.o
+│    • ./src/CMakeFiles/curl.dir/tool_setopt.c.o
+│    • ./src/CMakeFiles/curl.dir/tool_stderr.c.o
+│    ... and 226 more files
+
+🧪 Attempting to run tests: ctest --test-dir /repo/build --output-on-failure
+----------------------------------------------------------------------
+Test project /repo/build
+
+----------------------------------------------------------------------
+✅ Tests passed!
+
+Congratulations, you have successfully configured the environment!
+No tests were found!!!
+
+Congratulations, you have successfully configured the environment!
+
+===== exit 0 after 1s

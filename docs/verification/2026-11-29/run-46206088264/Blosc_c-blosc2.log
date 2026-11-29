@@ -1,0 +1,387 @@
+
+===== code_edit: python /home/tools/code_edit.py -t /tmp/able-patch-2lne_mlf/edit_probe.txt -p /tmp/able_probe
+* Succeed Patch:
+--- a/a.c
++++ b/a.c
+@@ -1,4 +1,4 @@
+ int main(void) {
+-    int x = 1;
++    int x = 2;
+     return x;
+ }
+
+
+
+===== exit 0 after 0s
+
+===== build 1: cmake -S /repo -B /repo/build -DCMAKE_BUILD_TYPE=Release
+CMake Deprecation Warning at CMakeLists.txt:76 (cmake_minimum_required):
+  Compatibility with CMake < 3.5 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value or use a ...<max> suffix to tell
+  CMake that the project does not need compatibility with older versions.
+
+
+-- The C compiler identification is Clang 22.0.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/local/bin/clang - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+Configuring for Blosc version: 2.0.0.beta.6.dev
+-- Using LZ4 internal sources.
+-- Using LIZARD internal sources.
+-- Using MINIZ internal sources for ZLIB support.
+-- Using ZSTD internal sources.
+-- Building for system processor x86_64
+-- Adding run-time support for SSE2
+-- Adding run-time support for AVX2
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Failed
+-- Looking for pthread_create in pthreads
+-- Looking for pthread_create in pthreads - not found
+-- Looking for pthread_create in pthread
+-- Looking for pthread_create in pthread - found
+-- Found Threads: TRUE
+CMake Warning (dev) at cmake/FindSIMD.cmake:5 (exec_program):
+  Policy CMP0153 is not set: The exec_program command should not be called.
+  Run "cmake --help-policy CMP0153" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+
+  Use execute_process() instead.
+Call Stack (most recent call first):
+  tests/CMakeLists.txt:9 (find_package)
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+Skipping test_shuffle_roundtrip_altivec on non-ALTIVEC builds
+Skipping test_shuffle_roundtrip_neon on non-NEON builds
+-- The CXX compiler identification is Clang 22.0.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/local/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.4s)
+CMake Warning (dev) at blosc/CMakeLists.txt:277 (add_library):
+  Policy CMP0063 is not set: Honor visibility properties for all target
+  types.  Run "cmake --help-policy CMP0063" for policy details.  Use the
+  cmake_policy command to set the policy and suppress this warning.
+
+  Target "blosc2_static" of type "STATIC_LIBRARY" has the following
+  visibility properties set for C:
+
+    C_VISIBILITY_PRESET
+
+  For compatibility CMake is not honoring them for this target.
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+-- Generating done (0.1s)
+-- Build files have been written to: /repo/build
+
+===== exit 0 after 1s
+
+===== build 2: cmake --build /repo/build -j"$(nproc)"
+[  2%] Building C object blosc/CMakeFiles/blosc2_shared.dir/blosc2.c.o
+[  2%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/blosc2.c.o
+In file included from /repo/blosc/blosc2.c:49:
+/repo/internal-complibs/miniz-2.0.8/miniz.c:3031:9: warning: Using fopen, ftello, fseeko, stat() etc. path for file I/O - this path may not support large files. [-W#pragma-messages]
+ 3031 | #pragma message("Using fopen, ftello, fseeko, stat() etc. path for file I/O - this path may not support large files.")
+      |         ^
+In file included from /repo/blosc/blosc2.c:49:
+/repo/internal-complibs/miniz-2.0.8/miniz.c:3031:9: warning: Using fopen, ftello, fseeko, stat() etc. path for file I/O - this path may not support large files. [-W#pragma-messages]
+ 3031 | #pragma message("Using fopen, ftello, fseeko, stat() etc. path for file I/O - this path may not support large files.")
+      |         ^
+11 warning generated.
+ warning generated.
+[  2%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/blosclz.c.o
+[  2%] Building C object blosc/CMakeFiles/blosc2_shared.dir/blosclz.c.o
+[  4%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/fastcopy.c.o
+[  4%] Building C object blosc/CMakeFiles/blosc2_shared.dir/fastcopy.c.o
+[  4%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/schunk.c.o
+[  4%] Building C object blosc/CMakeFiles/blosc2_shared.dir/schunk.c.o
+[  4%] Building C object blosc/CMakeFiles/blosc2_shared.dir/frame.c.o
+[  4%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/frame.c.o
+[  5%] Building C object blosc/CMakeFiles/blosc2_shared.dir/btune.c.o
+[  6%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/btune.c.o
+[  6%] Building C object blosc/CMakeFiles/blosc2_shared.dir/delta.c.o
+[  6%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/delta.c.o
+[  7%] Building C object blosc/CMakeFiles/blosc2_shared.dir/shuffle-generic.c.o
+[  8%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/shuffle-generic.c.o
+[  8%] Building C object blosc/CMakeFiles/blosc2_shared.dir/bitshuffle-generic.c.o
+[  8%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/bitshuffle-generic.c.o
+[  9%] Building C object blosc/CMakeFiles/blosc2_shared.dir/trunc-prec.c.o
+[ 10%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/trunc-prec.c.o
+[ 10%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/timestamp.c.o
+[ 10%] Building C object blosc/CMakeFiles/blosc2_shared.dir/timestamp.c.o
+[ 10%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/shuffle-sse2.c.o
+[ 10%] Building C object blosc/CMakeFiles/blosc2_shared.dir/shuffle-sse2.c.o
+[ 12%] Building C object blosc/CMakeFiles/blosc2_shared.dir/bitshuffle-sse2.c.o
+[ 12%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/bitshuffle-sse2.c.o
+[ 12%] Building C object blosc/CMakeFiles/blosc2_shared.dir/shuffle-avx2.c.o
+[ 12%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/shuffle-avx2.c.o
+[ 14%] Building C object blosc/CMakeFiles/blosc2_shared.dir/bitshuffle-avx2.c.o
+[ 14%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/bitshuffle-avx2.c.o
+[ 14%] Building C object blosc/CMakeFiles/blosc2_shared.dir/shuffle.c.o
+[ 14%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/shuffle.c.o
+[ 16%] Building C object blosc/CMakeFiles/blosc2_shared.dir/__/internal-complibs/lz4-1.9.1/lz4.c.o
+[ 16%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/__/internal-complibs/lz4-1.9.1/lz4.c.o
+[ 16%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/__/internal-complibs/lz4-1.9.1/lz4hc.c.o
+[ 16%] Building C object blosc/CMakeFiles/blosc2_shared.dir/__/internal-complibs/lz4-1.9.1/lz4hc.c.o
+[ 16%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/__/internal-complibs/lizard-1.0/lizard_compress.c.o
+[ 16%] Building C object blosc/CMakeFiles/blosc2_shared.dir/__/internal-complibs/lizard-1.0/lizard_compress.c.o
+[ 17%] Building C object blosc/CMakeFiles/blosc2_shared.dir/__/internal-complibs/lizard-1.0/lizard_decompress.c.o
+[ 18%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/__/internal-complibs/lizard-1.0/lizard_decompress.c.o
+[ 18%] Building C object blosc/CMakeFiles/blosc2_shared.dir/__/internal-complibs/lizard-1.0/lizard_frame.c.o
+[ 18%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/__/internal-complibs/lizard-1.0/lizard_frame.c.o
+[ 20%] Building C object blosc/CMakeFiles/blosc2_shared.dir/__/internal-complibs/zstd-1.4.5/common/debug.c.o
+[ 20%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/__/internal-complibs/zstd-1.4.5/common/debug.c.o
+[ 20%] Building C object blosc/CMakeFiles/blosc2_shared.dir/__/internal-complibs/zstd-1.4.5/common/entropy_common.c.o
+[ 20%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/__/internal-complibs/zstd-1.4.5/common/entropy_common.c.o
+[ 21%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/__/internal-complibs/zstd-1.4.5/common/error_private.c.o
+[ 21%] Building C object blosc/CMakeFiles/blosc2_shared.dir/__/internal-complibs/zstd-1.4.5/common/error_private.c.o
+[ 22%] Building C object blosc/CMakeFiles/blosc2_shared.dir/__/internal-complibs/zstd-1.4.5/common/fse_decompress.c.o
+[ 22%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/__/internal-complibs/zstd-1.4.5/common/fse_decompress.c.o
+[ 22%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/__/internal-complibs/zstd-1.4.5/common/pool.c.o
+[ 22%] Building C object blosc/CMakeFiles/blosc2_shared.dir/__/internal-complibs/zstd-1.4.5/common/pool.c.o
+[ 24%] Building C object blosc/CMakeFiles/blosc2_shared.dir/__/internal-complibs/zstd-1.4.5/common/threading.c.o
+[ 24%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/__/internal-complibs/zstd-1.4.5/common/threading.c.o
+[ 24%] Building C object blosc/CMakeFiles/blosc2_shared.dir/__/internal-complibs/zstd-1.4.5/common/xxhash.c.o
+[ 24%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/__/internal-complibs/zstd-1.4.5/common/xxhash.c.o
+[ 25%] Building C object blosc/CMakeFiles/blosc2_shared.dir/__/internal-complibs/zstd-1.4.5/common/zstd_common.c.o
+[ 26%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/__/internal-complibs/zstd-1.4.5/common/zstd_common.c.o
+[ 26%] Building C object blosc/CMakeFiles/blosc2_shared.dir/__/internal-complibs/zstd-1.4.5/compress/fse_compress.c.o
+[ 26%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/__/internal-complibs/zstd-1.4.5/compress/fse_compress.c.o
+[ 26%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/__/internal-complibs/zstd-1.4.5/compress/hist.c.o
+[ 26%] Building C object blosc/CMakeFiles/blosc2_shared.dir/__/internal-complibs/zstd-1.4.5/compress/hist.c.o
+[ 27%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/__/internal-complibs/zstd-1.4.5/compress/huf_compress.c.o
+[ 28%] Building C object blosc/CMakeFiles/blosc2_shared.dir/__/internal-complibs/zstd-1.4.5/compress/huf_compress.c.o
+[ 28%] Building C object blosc/CMakeFiles/blosc2_shared.dir/__/internal-complibs/zstd-1.4.5/compress/zstd_compress.c.o
+[ 28%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/__/internal-complibs/zstd-1.4.5/compress/zstd_compress.c.o
+[ 29%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/__/internal-complibs/zstd-1.4.5/compress/zstd_compress_literals.c.o
+[ 30%] Building C object blosc/CMakeFiles/blosc2_shared.dir/__/internal-complibs/zstd-1.4.5/compress/zstd_compress_literals.c.o
+[ 30%] Building C object blosc/CMakeFiles/blosc2_shared.dir/__/internal-complibs/zstd-1.4.5/compress/zstd_compress_sequences.c.o
+[ 30%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/__/internal-complibs/zstd-1.4.5/compress/zstd_compress_sequences.c.o
+[ 32%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/__/internal-complibs/zstd-1.4.5/compress/zstd_compress_superblock.c.o
+[ 32%] Building C object blosc/CMakeFiles/blosc2_shared.dir/__/internal-complibs/zstd-1.4.5/compress/zstd_compress_superblock.c.o
+[ 32%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/__/internal-complibs/zstd-1.4.5/compress/zstd_double_fast.c.o
+[ 32%] Building C object blosc/CMakeFiles/blosc2_shared.dir/__/internal-complibs/zstd-1.4.5/compress/zstd_double_fast.c.o
+[ 32%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/__/internal-complibs/zstd-1.4.5/compress/zstd_fast.c.o
+[ 32%] Building C object blosc/CMakeFiles/blosc2_shared.dir/__/internal-complibs/zstd-1.4.5/compress/zstd_fast.c.o
+[ 34%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/__/internal-complibs/zstd-1.4.5/compress/zstd_lazy.c.o
+[ 34%] Building C object blosc/CMakeFiles/blosc2_shared.dir/__/internal-complibs/zstd-1.4.5/compress/zstd_lazy.c.o
+[ 34%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/__/internal-complibs/zstd-1.4.5/compress/zstd_ldm.c.o
+[ 34%] Building C object blosc/CMakeFiles/blosc2_shared.dir/__/internal-complibs/zstd-1.4.5/compress/zstd_ldm.c.o
+[ 35%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/__/internal-complibs/zstd-1.4.5/compress/zstd_opt.c.o
+[ 36%] Building C object blosc/CMakeFiles/blosc2_shared.dir/__/internal-complibs/zstd-1.4.5/compress/zstd_opt.c.o
+[ 36%] Building C object blosc/CMakeFiles/blosc2_shared.dir/__/internal-complibs/zstd-1.4.5/compress/zstdmt_compress.c.o
+[ 36%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/__/internal-complibs/zstd-1.4.5/compress/zstdmt_compress.c.o
+[ 36%] Building C object blosc/CMakeFiles/blosc2_shared.dir/__/internal-complibs/zstd-1.4.5/decompress/huf_decompress.c.o
+[ 37%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/__/internal-complibs/zstd-1.4.5/decompress/huf_decompress.c.o
+[ 38%] Building C object blosc/CMakeFiles/blosc2_shared.dir/__/internal-complibs/zstd-1.4.5/decompress/zstd_ddict.c.o
+[ 38%] Building C object blosc/CMakeFiles/blosc2_shared.dir/__/internal-complibs/zstd-1.4.5/decompress/zstd_decompress.c.o
+[ 38%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/__/internal-complibs/zstd-1.4.5/decompress/zstd_ddict.c.o
+[ 39%] Building C object blosc/CMakeFiles/blosc2_shared.dir/__/internal-complibs/zstd-1.4.5/decompress/zstd_decompress_block.c.o
+[ 39%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/__/internal-complibs/zstd-1.4.5/decompress/zstd_decompress.c.o
+[ 40%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/__/internal-complibs/zstd-1.4.5/decompress/zstd_decompress_block.c.o
+[ 40%] Building C object blosc/CMakeFiles/blosc2_shared.dir/__/internal-complibs/zstd-1.4.5/dictBuilder/cover.c.o
+[ 40%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/__/internal-complibs/zstd-1.4.5/dictBuilder/cover.c.o
+[ 41%] Building C object blosc/CMakeFiles/blosc2_shared.dir/__/internal-complibs/zstd-1.4.5/dictBuilder/divsufsort.c.o
+[ 42%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/__/internal-complibs/zstd-1.4.5/dictBuilder/divsufsort.c.o
+[ 42%] Building C object blosc/CMakeFiles/blosc2_shared.dir/__/internal-complibs/zstd-1.4.5/dictBuilder/fastcover.c.o
+[ 42%] Building C object blosc/CMakeFiles/blosc2_shared.dir/__/internal-complibs/zstd-1.4.5/dictBuilder/zdict.c.o
+[ 42%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/__/internal-complibs/zstd-1.4.5/dictBuilder/fastcover.c.o
+[ 42%] Building C object blosc/CMakeFiles/blosc_shared_testing.dir/__/internal-complibs/zstd-1.4.5/dictBuilder/zdict.c.o
+[ 43%] Linking C shared library libblosc2.so
+[ 43%] Built target blosc2_shared
+[ 43%] Building C object blosc/CMakeFiles/blosc2_static.dir/blosc2.c.o
+In file included from /repo/blosc/blosc2.c:49:
+/repo/internal-complibs/miniz-2.0.8/miniz.c:3031:9: warning: Using fopen, ftello, fseeko, stat() etc. path for file I/O - this path may not support large files. [-W#pragma-messages]
+ 3031 | #pragma message("Using fopen, ftello, fseeko, stat() etc. path for file I/O - this path may not support large files.")
+      |         ^
+[ 44%] Linking C shared library libblosc_testing.so
+[ 44%] Built target blosc_shared_testing
+[ 45%] Building C object blosc/CMakeFiles/blosc2_static.dir/blosclz.c.o
+[ 46%] Building C object compat/CMakeFiles/filegen.dir/filegen.c.o
+[ 46%] Linking C executable filegen
+[ 46%] Built target filegen
+[ 46%] Building C object blosc/CMakeFiles/blosc2_static.dir/fastcopy.c.o
+[ 46%] Building C object bench/CMakeFiles/b2bench.dir/b2bench.c.o
+[ 46%] Linking C executable b2bench
+[ 46%] Built target b2bench
+[ 47%] Building C object blosc/CMakeFiles/blosc2_static.dir/schunk.c.o
+[ 47%] Building C object bench/CMakeFiles/delta_schunk.dir/delta_schunk.c.o
+[ 47%] Linking C executable delta_schunk
+[ 47%] Built target delta_schunk
+[ 47%] Building C object blosc/CMakeFiles/blosc2_static.dir/frame.c.o
+[ 47%] Building C object bench/CMakeFiles/trunc_prec_schunk.dir/trunc_prec_schunk.c.o
+[ 48%] Linking C executable trunc_prec_schunk
+[ 48%] Built target trunc_prec_schunk
+[ 48%] Building C object blosc/CMakeFiles/blosc2_static.dir/btune.c.o
+[ 49%] Building C object bench/CMakeFiles/sum_openmp.dir/sum_openmp.c.o
+[ 49%] Linking C executable sum_openmp
+[ 49%] Built target sum_openmp
+[ 50%] Building C object blosc/CMakeFiles/blosc2_static.dir/delta.c.o
+[ 50%] Building C object examples/CMakeFiles/contexts.dir/contexts.c.o
+1 warning generated.
+[ 51%] Linking C executable contexts
+[ 51%] Building C object blosc/CMakeFiles/blosc2_static.dir/shuffle-generic.c.o
+[ 51%] Built target contexts
+[ 52%] Building C object blosc/CMakeFiles/blosc2_static.dir/bitshuffle-generic.c.o
+[ 53%] Building C object examples/CMakeFiles/delta_schunk_ex.dir/delta_schunk_ex.c.o
+[ 53%] Linking C executable delta_schunk_ex
+[ 53%] Built target delta_schunk_ex
+[ 53%] Building C object blosc/CMakeFiles/blosc2_static.dir/trunc-prec.c.o
+[ 53%] Building C object examples/CMakeFiles/multithread.dir/multithread.c.o
+[ 54%] Building C object blosc/CMakeFiles/blosc2_static.dir/timestamp.c.o
+[ 55%] Linking C executable multithread
+[ 55%] Built target multithread
+[ 55%] Building C object blosc/CMakeFiles/blosc2_static.dir/shuffle-sse2.c.o
+[ 55%] Building C object examples/CMakeFiles/simple.dir/simple.c.o
+[ 55%] Linking C executable simple
+[ 55%] Built target simple
+[ 55%] Building C object blosc/CMakeFiles/blosc2_static.dir/bitshuffle-sse2.c.o
+[ 55%] Building C object examples/CMakeFiles/frame_metalayers.dir/frame_metalayers.c.o
+[ 55%] Linking C executable frame_metalayers
+[ 55%] Built target frame_metalayers
+[ 56%] Building C object blosc/CMakeFiles/blosc2_static.dir/shuffle-avx2.c.o
+[ 56%] Building C object examples/CMakeFiles/noinit.dir/noinit.c.o
+[ 57%] Linking C executable noinit
+[ 57%] Built target noinit
+[ 57%] Building C object blosc/CMakeFiles/blosc2_static.dir/bitshuffle-avx2.c.o
+[ 58%] Building C object examples/CMakeFiles/find_roots.dir/find_roots.c.o
+[ 59%] Building C object blosc/CMakeFiles/blosc2_static.dir/shuffle.c.o
+[ 59%] Building C object blosc/CMakeFiles/blosc2_static.dir/__/internal-complibs/lz4-1.9.1/lz4.c.o
+[ 59%] Linking C executable find_roots
+[ 59%] Built target find_roots
+[ 59%] Building C object examples/CMakeFiles/schunk_simple.dir/schunk_simple.c.o
+[ 60%] Linking C executable schunk_simple
+[ 60%] Built target schunk_simple
+[ 61%] Building C object examples/CMakeFiles/frame_simple.dir/frame_simple.c.o
+[ 61%] Linking C executable frame_simple
+[ 61%] Built target frame_simple
+[ 61%] Building C object examples/CMakeFiles/frame_big.dir/frame_big.c.o
+[ 62%] Linking C executable frame_big
+[ 62%] Built target frame_big
+[ 62%] Building C object examples/CMakeFiles/frame_backed_schunk.dir/frame_backed_schunk.c.o
+[ 63%] Linking C executable frame_backed_schunk
+[ 63%] Built target frame_backed_schunk
+[ 63%] Building C object examples/CMakeFiles/compress_file.dir/compress_file.c.o
+[ 64%] Linking C executable compress_file
+[ 64%] Built target compress_file
+[ 64%] Building C object examples/CMakeFiles/zstd_dict.dir/zstd_dict.c.o
+[ 65%] Linking C executable zstd_dict
+[ 65%] Built target zstd_dict
+[ 66%] Building C object tests/CMakeFiles/test_api.dir/test_api.c.o
+[ 66%] Linking C executable test_api
+[ 66%] Built target test_api
+[ 67%] Building C object tests/CMakeFiles/test_bitshuffle_leftovers.dir/test_bitshuffle_leftovers.c.o
+[ 67%] Linking C executable test_bitshuffle_leftovers
+[ 67%] Built target test_bitshuffle_leftovers
+[ 67%] Building C object tests/CMakeFiles/test_change_nthreads_append.dir/test_change_nthreads_append.c.o
+[ 68%] Linking C executable test_change_nthreads_append
+[ 68%] Built target test_change_nthreads_append
+[ 68%] Building C object tests/CMakeFiles/test_compress_roundtrip.dir/test_compress_roundtrip.c.o
+[ 69%] Linking C executable test_compress_roundtrip
+[ 69%] Built target test_compress_roundtrip
+[ 69%] Building C object tests/CMakeFiles/test_compressor.dir/test_compressor.c.o
+[ 69%] Linking C executable test_compressor
+[ 69%] Built target test_compressor
+[ 70%] Building C object tests/CMakeFiles/test_contexts.dir/test_contexts.c.o
+[ 70%] Linking C executable test_contexts
+[ 70%] Built target test_contexts
+[ 71%] Building C object tests/CMakeFiles/test_delta.dir/test_delta.c.o
+[ 71%] Building C object blosc/CMakeFiles/blosc2_static.dir/__/internal-complibs/lz4-1.9.1/lz4hc.c.o
+[ 71%] Linking C executable test_delta
+[ 71%] Built target test_delta
+[ 72%] Building C object tests/CMakeFiles/test_delta_schunk.dir/test_delta_schunk.c.o
+[ 72%] Linking C executable test_delta_schunk
+[ 72%] Built target test_delta_schunk
+[ 72%] Building C object tests/CMakeFiles/test_dict_schunk.dir/test_dict_schunk.c.o
+[ 73%] Linking C executable test_dict_schunk
+[ 73%] Built target test_dict_schunk
+[ 73%] Building C object tests/CMakeFiles/test_frame.dir/test_frame.c.o
+[ 74%] Linking C executable test_frame
+[ 74%] Built target test_frame
+[ 74%] Building C object tests/CMakeFiles/test_getitem.dir/test_getitem.c.o
+[ 75%] Linking C executable test_getitem
+[ 75%] Built target test_getitem
+[ 75%] Building C object tests/CMakeFiles/test_getitem_delta.dir/test_getitem_delta.c.o
+[ 75%] Linking C executable test_getitem_delta
+[ 75%] Built target test_getitem_delta
+[ 76%] Building C object tests/CMakeFiles/test_maskout.dir/test_maskout.c.o
+[ 76%] Linking C executable test_maskout
+[ 76%] Built target test_maskout
+[ 77%] Building C object tests/CMakeFiles/test_maxout.dir/test_maxout.c.o
+[ 77%] Linking C executable test_maxout
+[ 77%] Built target test_maxout
+[ 77%] Building C object tests/CMakeFiles/test_noinit.dir/test_noinit.c.o
+[ 78%] Linking C executable test_noinit
+[ 78%] Built target test_noinit
+[ 78%] Building C object tests/CMakeFiles/test_nolock.dir/test_nolock.c.o
+[ 79%] Linking C executable test_nolock
+[ 80%] Building C object blosc/CMakeFiles/blosc2_static.dir/__/internal-complibs/lizard-1.0/lizard_compress.c.o
+[ 80%] Built target test_nolock
+[ 80%] Building C object blosc/CMakeFiles/blosc2_static.dir/__/internal-complibs/lizard-1.0/lizard_decompress.c.o
+[ 81%] Building C object blosc/CMakeFiles/blosc2_static.dir/__/internal-complibs/lizard-1.0/lizard_frame.c.o
+[ 81%] Building C object tests/CMakeFiles/test_nthreads.dir/test_nthreads.c.o
+[ 82%] Linking C executable test_nthreads
+[ 82%] Built target test_nthreads
+[ 82%] Building C object blosc/CMakeFiles/blosc2_static.dir/__/internal-complibs/zstd-1.4.5/common/debug.c.o
+[ 82%] Building C object tests/CMakeFiles/test_prefilter.dir/test_prefilter.c.o
+[ 82%] Linking C executable test_prefilter
+[ 82%] Built target test_prefilter
+[ 83%] Building C object blosc/CMakeFiles/blosc2_static.dir/__/internal-complibs/zstd-1.4.5/common/entropy_common.c.o
+[ 84%] Building C object tests/CMakeFiles/test_schunk.dir/test_schunk.c.o
+[ 84%] Linking C executable test_schunk
+[ 84%] Built target test_schunk
+[ 84%] Building C object blosc/CMakeFiles/blosc2_static.dir/__/internal-complibs/zstd-1.4.5/common/error_private.c.o
+[ 85%] Building C object tests/CMakeFiles/test_shuffle_roundtrip_avx2.dir/test_shuffle_roundtrip_avx2.c.o
+[ 85%] Linking C executable test_shuffle_roundtrip_avx2
+[ 85%] Built target test_shuffle_roundtrip_avx2
+[ 85%] Building C object blosc/CMakeFiles/blosc2_static.dir/__/internal-complibs/zstd-1.4.5/common/fse_decompress.c.o
+[ 86%] Building C object tests/CMakeFiles/test_shuffle_roundtrip_generic.dir/test_shuffle_roundtrip_generic.c.o
+[ 86%] Linking C executable test_shuffle_roundtrip_generic
+[ 86%] Built target test_shuffle_roundtrip_generic
+[ 87%] Building C object blosc/CMakeFiles/blosc2_static.dir/__/internal-complibs/zstd-1.4.5/common/pool.c.o
+[ 87%] Building C object tests/CMakeFiles/test_shuffle_roundtrip_sse2.dir/test_shuffle_roundtrip_sse2.c.o
+[ 88%] Linking C executable test_shuffle_roundtrip_sse2
+[ 88%] Built target test_shuffle_roundtrip_sse2
+[ 88%] Building C object blosc/CMakeFiles/blosc2_static.dir/__/internal-complibs/zstd-1.4.5/common/threading.c.o
+[ 89%] Building C object blosc/CMakeFiles/blosc2_static.dir/__/internal-complibs/zstd-1.4.5/common/xxhash.c.o
+[ 89%] Building C object blosc/CMakeFiles/blosc2_static.dir/__/internal-complibs/zstd-1.4.5/common/zstd_common.c.o
+[ 90%] Building C object blosc/CMakeFiles/blosc2_static.dir/__/internal-complibs/zstd-1.4.5/compress/fse_compress.c.o
+[ 90%] Building C object blosc/CMakeFiles/blosc2_static.dir/__/internal-complibs/zstd-1.4.5/compress/hist.c.o
+[ 90%] Building C object blosc/CMakeFiles/blosc2_static.dir/__/internal-complibs/zstd-1.4.5/compress/huf_compress.c.o
+[ 91%] Building C object blosc/CMakeFiles/blosc2_static.dir/__/internal-complibs/zstd-1.4.5/compress/zstd_compress.c.o
+[ 91%] Building C object blosc/CMakeFiles/blosc2_static.dir/__/internal-complibs/zstd-1.4.5/compress/zstd_compress_literals.c.o
+[ 92%] Building C object blosc/CMakeFiles/blosc2_static.dir/__/internal-complibs/zstd-1.4.5/compress/zstd_compress_sequences.c.o
+[ 92%] Building C object blosc/CMakeFiles/blosc2_static.dir/__/internal-complibs/zstd-1.4.5/compress/zstd_compress_superblock.c.o
+[ 92%] Building C object blosc/CMakeFiles/blosc2_static.dir/__/internal-complibs/zstd-1.4.5/compress/zstd_double_fast.c.o
+[ 93%] Building C object blosc/CMakeFiles/blosc2_static.dir/__/internal-complibs/zstd-1.4.5/compress/zstd_fast.c.o
+[ 93%] Building C object blosc/CMakeFiles/blosc2_static.dir/__/internal-complibs/zstd-1.4.5/compress/zstd_lazy.c.o
+[ 94%] Building C object blosc/CMakeFiles/blosc2_static.dir/__/internal-complibs/zstd-1.4.5/compress/zstd_ldm.c.o
+[ 94%] Building C object blosc/CMakeFiles/blosc2_static.dir/__/internal-complibs/zstd-1.4.5/compress/zstd_opt.c.o
+[ 95%] Building C object blosc/CMakeFiles/blosc2_static.dir/__/internal-complibs/zstd-1.4.5/compress/zstdmt_compress.c.o
+[ 95%] Building C object blosc/CMakeFiles/blosc2_static.dir/__/internal-complibs/zstd-1.4.5/decompress/huf_decompress.c.o
+[ 95%] Building C object blosc/CMakeFiles/blosc2_static.dir/__/internal-complibs/zstd-1.4.5/decompress/zstd_ddict.c.o
+[ 96%] Building C object blosc/CMakeFiles/blosc2_static.dir/__/internal-complibs/zstd-1.4.5/decompress/zstd_decompress.c.o
+[ 96%] Building C object blosc/CMakeFiles/blosc2_static.dir/__/internal-complibs/zstd-1.4.5/decompress/zstd_decompress_block.c.o
+[ 97%] Building C object blosc/CMakeFiles/blosc2_static.dir/__/internal-complibs/zstd-1.4.5/dictBuilder/cover.c.o
+[ 97%] Building C object blosc/CMakeFiles/blosc2_static.dir/__/internal-complibs/zstd-1.4.5/dictBuilder/divsufsort.c.o
+[ 98%] Building C object blosc/CMakeFiles/blosc2_static.dir/__/internal-complibs/zstd-1.4.5/dictBuilder/fastcover.c.o
+[ 98%] Building C object blosc/CMakeFiles/blosc2_static.dir/__/internal-complibs/zstd-1.4.5/dictBuilder/zdict.c.o
+[ 98%] Linking C static library libblosc2.a
+[ 98%] Built target blosc2_static
+make[2]: *** No rule to make target '/usr/lib/libFuzzingEngine.a', needed by 'tests/fuzz/compress_fuzzer'.  Stop.
+make[2]: *** Waiting for unfinished jobs....
+make[2]: *** No rule to make target '/usr/lib/libFuzzingEngine.a', needed by 'tests/fuzz/decompress_fuzzer'.  Stop.
+make[2]: *** Waiting for unfinished jobs....
+[ 99%] Building C object tests/fuzz/CMakeFiles/fuzz_compress.dir/fuzz_compress.c.o
+[100%] Building C object tests/fuzz/CMakeFiles/fuzz_decompress.dir/fuzz_decompress.c.o
+make[1]: *** [CMakeFiles/Makefile2:995: tests/fuzz/CMakeFiles/fuzz_decompress.dir/all] Error 2
+make[1]: *** Waiting for unfinished jobs....
+make[1]: *** [CMakeFiles/Makefile2:969: tests/fuzz/CMakeFiles/fuzz_compress.dir/all] Error 2
+make: *** [Makefile:166: all] Error 2
+
+===== exit 2 after 34s
