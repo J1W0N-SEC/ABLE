@@ -34,7 +34,9 @@ from build_agent.utils.waiting_list import WaitingList  # noqa: E402
 # way it does for the agent.
 REPOS = {
     'Blosc/c-blosc2': ('73c1a4c6a052f467dc1ad877fbc5b4788495f730', [
-        'cmake -S /repo -B /repo/build -DCMAKE_BUILD_TYPE=Release',
+        # The OSS-Fuzz image sets LIB_FUZZING_ENGINE, which only exists inside OSS-Fuzz's
+        # own compile step; the fuzz targets are not part of the library build.
+        'cmake -S /repo -B /repo/build -DCMAKE_BUILD_TYPE=Release -DBUILD_FUZZERS=OFF',
         'cmake --build /repo/build -j"$(nproc)"',
     ]),
     'curl/curl': ('c2d973627bab12abc5486a3f37ce40ed16da0641', [
